@@ -80,19 +80,22 @@ jobs:
           mixkey: ubuntu-24.04-x86_64-${{ inputs.branch }}
           prefix: ${{ github.workspace }}/openwrt
 
-      - name: Fetch official feeds.conf & config.seed and prune
+      - name: Fetch and prune feeds.conf
         run: |
           chmod +x scripts/*.sh
           curl -fsSL "${FW_BASE_URL}/feeds.conf" -o openwrt/feeds.conf
-          curl -fsSL "${FW_BASE_URL}/config.seed" -o openwrt/config.seed
           ./scripts/prune-feeds.sh openwrt/feeds.conf
-          ./scripts/prune-config.sh openwrt/config.seed openwrt/.config
 
       - name: Update and install feeds
         working-directory: openwrt
         run: |
           ./scripts/feeds update -a
           ./scripts/feeds install -a
+
+      - name: Fetch official config.seed and generate pruned .config
+        run: |
+          curl -fsSL "${FW_BASE_URL}/config.seed" -o openwrt/config.seed
+          ./scripts/prune-config.sh openwrt/config.seed openwrt/.config
 
       - name: Run make defconfig & verify pruned config
         working-directory: openwrt

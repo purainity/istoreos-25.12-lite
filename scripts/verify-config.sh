@@ -82,7 +82,9 @@ for opt in \
   "CONFIG_TARGET_x86_64=y" \
   "CONFIG_GRUB_EFI_IMAGES=y" \
   "CONFIG_TARGET_KERNEL_PARTSIZE=128" \
-  "CONFIG_TARGET_ROOTFS_PARTSIZE=256"
+  "CONFIG_TARGET_ROOTFS_PARTSIZE=256" \
+  "CONFIG_PACKAGE_kmod-drm-xe=m" \
+  "CONFIG_PACKAGE_kmod-drm-xe-sriov=y"
 do
   if ! grep -Fqx "$opt" "$CFG"; then
     echo "  [FAIL] 关键构建选项不匹配: $opt"

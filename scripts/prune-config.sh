@@ -48,6 +48,11 @@ disable_opt CONFIG_IB_STANDALONE
 disable_opt CONFIG_SDK
 disable_opt CONFIG_CCACHE
 
+# 官方开 ALL_KMODS=y 时会以 =m 编译 kmod-drm-xe，顺带触发内核 select CONFIG_HMM_MIRROR=y，
+# 供 i915-sriov-dkms (DRM_GPUSVM) 编译使用；关闭 ALL_KMODS 后需显式保留 kmod-drm-xe=m（不打入固件，不与 kmod-drm-xe-sriov=y 冲突）
+sed -i '/^CONFIG_PACKAGE_kmod-drm-xe=/d; /^# CONFIG_PACKAGE_kmod-drm-xe is not set$/d' "$OUTPUT_CFG"
+echo "CONFIG_PACKAGE_kmod-drm-xe=m" >> "$OUTPUT_CFG"
+
 # 确保同时生成 EFI 与 BIOS 镜像，且分区尺寸与官方 x86_64_efi 严格一致（128M boot + 256M rootfs）
 enable_opt CONFIG_GRUB_IMAGES
 enable_opt CONFIG_GRUB_EFI_IMAGES

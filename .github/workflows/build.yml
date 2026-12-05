@@ -1,0 +1,138 @@
+name: Build iStoreOS 25.12 Lite (x86_64 EFI)
+
+on:
+  workflow_dispatch:
+    inputs:
+      branch:
+        description: "iStoreOS 源码分支"
+        required: true
+        default: "istoreos-25.12"
+      publish_release:
+        description: "编译成功后同时发布 GitHub Release"
+        type: boolean
+        default: true
+      use_toolchain_cache:
+        description: "使用 klever1988/cachewrtbuild 缓存工具链（大幅加速二次构建）"
+        type: boolean
+        default: true
+
+permissions:
+  contents: write
+
+env:
+  TZ: Asia/Shanghai
+  FW_BASE_URL: https://fw.koolcenter.com/iStoreOS/x86_64_efi
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+
+    steps:
+      - name: Maximize build space (must run before checkout)
+        uses: easimon/maximize-build-space@master
+        with:
+          root-reserve-mb: 4096
+          swap-size-mb: 2048
+          remove-dotnet: "true"
+          remove-android: "true"
+          remove-haskell: "true"
+          remove-codeql: "true"
+          remove-docker-images: "true"
+
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install OpenWrt build dependencies
+        env:
+          DEBIAN_FRONTEND: noninteractive
+        run: |
+          sudo -E apt-get -qq update
+          sudo -E apt-get -qq install -y \
+            aria2 bison build-essential clang cmake cpio curl file flex g++ \
+            g++-multilib gawk gcc-multilib genisoimage gettext git jq \
+            libdw-dev libelf-dev libncurses-dev libssl-dev ninja-build \
+            python3 python3-dev python3-pip python3-pyelftools python3-setuptools \
+            python3-venv qemu-utils rename rsync squashfs-tools subversion \
+            swig unzip wget zstd
+          df -hT
+
+      - name: Clone iStoreOS source (${{ inputs.branch }})
+        run: |
+          git clone --depth=1 --branch "${{ inputs.branch }}" https://github.com/istoreos/istoreos.git openwrt
+          echo "ISTOREOS_SHA=$(git -C openwrt rev-parse --short HEAD)" >> "$GITHUB_ENV"
+          echo "BUILD_TIME=$(date +%Y%m%d%H)" >> "$GITHUB_ENV"
+
+      - name: Cache toolchain & build artifacts (klever1988/cachewrtbuild)
+        if: ${{ inputs.use_toolchain_cache }}
+        uses: klever1988/cachewrtbuild@main
+        with:
+          ccache: "false"
+          mixkey: ubuntu-24.04-x86_64-${{ inputs.branch }}
+          prefix: ${{ github.workspace }}/openwrt
+
+      - name: Fetch official feeds.conf & config.seed and prune
+        run: |
+          chmod +x scripts/*.sh
+          curl -fsSL "${FW_BASE_URL}/feeds.conf" -o openwrt/feeds.conf
+          curl -fsSL "${FW_BASE_URL}/config.seed" -o openwrt/config.seed
+          ./scripts/prune-feeds.sh openwrt/feeds.conf
+          ./scripts/prune-config.sh openwrt/config.seed openwrt/.config
+
+      - name: Update and install feeds
+        working-directory: openwrt
+        run: |
+          ./scripts/feeds update -a
+          ./scripts/feeds install -a
+
+      - name: Run make defconfig & verify pruned config
+        working-directory: openwrt
+        run: |
+          make defconfig
+          ../scripts/verify-config.sh .config
+
+      - name: Download source packages
+        working-directory: openwrt
+        run: |
+          make download -j8
+          find dl -size -1024c -exec ls -l {} \;
+          find dl -size -1024c -delete
+
+      - name: Compile firmware
+        working-directory: openwrt
+        run: |
+          echo "Compiling with $(nproc) threads..."
+          make -j$(nproc) || make -j1 V=s
+
+      - name: Collect build artifacts
+        run: |
+          mkdir -p out
+          TARGET_DIR="openwrt/bin/targets/x86/64"
+          ls -lh "$TARGET_DIR"
+          cp "$TARGET_DIR"/*-squashfs-combined-efi.img.gz out/
+          cp "$TARGET_DIR"/*-squashfs-combined.img.gz out/ || true
+          cp "$TARGET_DIR"/*.manifest out/ || true
+          cp openwrt/.config out/build.config
+          (cd out && sha256sum *.img.gz > sha256sums.txt)
+          ls -lh out/
+          df -hT
+
+      - name: Upload firmware artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: istoreos-25.12-lite-x86_64-${{ env.BUILD_TIME }}
+          path: out/
+          retention-days: 14
+
+      - name: Publish GitHub Release
+        if: ${{ inputs.publish_release }}
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v25.12-lite-${{ env.BUILD_TIME }}
+          name: iStoreOS 25.12 Lite (x86_64 EFI) - ${{ env.BUILD_TIME }}
+          body: |
+            基于官方 `istoreos/istoreos` (`${{ inputs.branch }}` @ `${{ env.ISTOREOS_SHA }}`) + 官方 `x86_64_efi` `config.seed` 精简构建。
+
+            - **保留**：QuickStart、Sandbox 沙箱、iStore 商店及系统备份、Docker / Dockerman JS、Samba4 + wsdd2、MergerFS、UPnP、DiskMan、hd-idle、ttyd、全套通用 x86 网卡/核显/KVM 驱动。
+            - **精简**：linkease、ddnsto、unishare + webdav2、davfs2、cifs-mount、oaf (appfilter)、ddns、nfs、modem (4G/5G/ADB 拨号)。
+            - **分区布局**：128M boot + 256M squashfs rootfs + 独立 overlay（与官方完全一致）。
+          files: out/*

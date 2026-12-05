@@ -1,0 +1,7 @@
+build/
+*.img
+*.img.gz
+*.seed
+.config
+.config.old
+feeds.conf

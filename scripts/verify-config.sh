@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# 在 make defconfig 之后调用，校验精简项确实未复活、保留项确实生效
+# 在 make defconfig 之后调用，校验精简项确实未复活、保留与新增项确实生效
 CFG="${1:-.config}"
 
 if [[ ! -f "$CFG" ]]; then
@@ -35,6 +35,17 @@ MUST_BE_ABSENT=(
   adb-enablemodem
   uqmi
   umbim
+  luci-app-ota
+  luci-app-filetransfer
+  luci-lib-fs
+  sstp-client
+  luci-proto-sstp
+  strace
+  perl
+  lm-sensors-detect
+  luci-app-sqm
+  luci-app-nlbwmon
+  luci-app-watchcat
 )
 
 MUST_BE_PRESENT=(
@@ -49,16 +60,20 @@ MUST_BE_PRESENT=(
   luci-app-mergerfs
   luci-app-upnp
   miniupnpd-nftables
+  relayd
+  luci-proto-relay
   dockerd
   docker-compose
   luci-app-dockerman
   luci-app-diskman
   luci-app-hd-idle
   luci-app-ttyd
-  luci-app-ota
   dnsmasq-full
   kmod-nft-tproxy
   kmod-nft-socket
+  # 新增官方纯 JS 基底补充套件（零第三方源）
+  luci-app-filemanager
+  luci-app-uhttpd
 )
 
 echo "==> 检查已剔除的软件包是否被依赖拉回..."
@@ -69,10 +84,10 @@ for p in "${MUST_BE_ABSENT[@]}"; do
   fi
 done
 
-echo "==> 检查核心保留项是否存在..."
+echo "==> 检查核心保留与新增项是否存在..."
 for p in "${MUST_BE_PRESENT[@]}"; do
   if ! grep -Eq "^CONFIG_PACKAGE_${p}=y$" "$CFG"; then
-    echo "  [FAIL] 必须保留的包丢失了: $p"
+    echo "  [FAIL] 必须保留/新增的包丢失了: $p"
     FAIL=1
   fi
 done

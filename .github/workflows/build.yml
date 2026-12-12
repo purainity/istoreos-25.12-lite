@@ -145,7 +145,8 @@ jobs:
           body: |
             基于官方 `istoreos/istoreos` (`${{ inputs.branch }}` @ `${{ env.ISTOREOS_SHA }}`) + 官方 `x86_64_efi` `config.seed` 精简构建。
 
-            - **保留**：QuickStart、Sandbox 沙箱、iStore 商店及系统备份、Docker / Dockerman JS、Samba4 + wsdd2、MergerFS、UPnP、DiskMan、hd-idle、ttyd、全套通用 x86 网卡/核显/KVM 驱动。
-            - **精简**：linkease、ddnsto、unishare + webdav2、davfs2、cifs-mount、oaf (appfilter)、ddns、nfs、modem (4G/5G/ADB 拨号)。
+            - **保留**：QuickStart、Sandbox 沙箱、iStore 商店及系统备份、Docker / Dockerman JS、Samba4 + wsdd2、MergerFS、UPnP、Relayd、DiskMan、hd-idle、ttyd、全套通用 x86 有线/无线网卡/核显/KVM 驱动。
+            - **新增官方纯 JS 基底**：`luci-app-filemanager`、`luci-app-uhttpd`（不引入任何第三方源）。
+            - **精简**：linkease、ddnsto、unishare + webdav2、davfs2、cifs-mount、oaf (appfilter)、ddns、nfs、modem (4G/5G/ADB 拨号)、ota、filetransfer、sstp、strace、perl + lm-sensors-detect。
             - **分区布局**：128M boot + 256M squashfs rootfs + 独立 overlay（与官方完全一致）。
           files: out/*

@@ -41,7 +41,6 @@ enable_opt() {
 }
 
 echo "==> 1. 关闭官方全量 kmod / 无关构建选项，适配云编译空间与速度"
-# 关闭 ALL_KMODS（仅编译选中的 kmod，大幅减少编译时间与磁盘占用）
 disable_opt CONFIG_ALL_KMODS
 disable_opt CONFIG_IB
 disable_opt CONFIG_IB_STANDALONE
@@ -60,7 +59,7 @@ sed -i '/^CONFIG_TARGET_KERNEL_PARTSIZE=/d; /^CONFIG_TARGET_ROOTFS_PARTSIZE=/d' 
 echo "CONFIG_TARGET_KERNEL_PARTSIZE=128" >> "$OUTPUT_CFG"
 echo "CONFIG_TARGET_ROOTFS_PARTSIZE=256" >> "$OUTPUT_CFG"
 
-# 清理因禁用 modemmanager/libqmi/rpcbind 留下的子选项
+# 清理因禁用 modemmanager/libqmi/rpcbind/perl 留下的子选项
 for opt in \
   CONFIG_LIBQMI_COLLECTION_BASIC \
   CONFIG_LIBQMI_WITH_MBIM_QMUX \
@@ -70,21 +69,23 @@ for opt in \
   CONFIG_MODEMMANAGER_WITH_QMI \
   CONFIG_MODEMMANAGER_WITH_QRTR \
   CONFIG_RPCBIND_LIBWRAP \
-  CONFIG_RPCBIND_RMTCALLS
+  CONFIG_RPCBIND_RMTCALLS \
+  CONFIG_PERL_NOCOMMENT \
+  CONFIG_PERL_THREADS
 do
   disable_opt "$opt"
 done
 
-echo "==> 2. 剔除指定软件包 (linkease/ddnsto/unishare/davfs/cifs/oaf/ddns/nfs/modem)"
+echo "==> 2. 剔除不需要的闭源/过时/旧 Lua/冗余软件包"
 REMOVE_PKGS=(
-  # --- 1. linkease ---
+  # --- 1. linkease (闭源) ---
   linkease
   linkease-common-bin
   luci-app-linkease
   luci-i18n-linkease-zh-cn
   luci-lib-linkeasefile
 
-  # --- 2. ddnsto ---
+  # --- 2. ddnsto (闭源) ---
   ddnsto
   luci-app-ddnsto
   luci-i18n-ddnsto-zh-cn
@@ -181,14 +182,53 @@ REMOVE_PKGS=(
   kmod-usb-serial-qualcomm
   kmod-usb-serial-sierrawireless
   kmod-usb-serial-ipw
+
+  # --- 9. 过时/被替代/开发调试与冗余运行时 ---
+  luci-app-ota
+  luci-i18n-ota-zh-cn
+  luci-app-filetransfer
+  luci-i18n-filetransfer-zh-cn
+  luci-lib-fs
+  sstp-client
+  luci-proto-sstp
+  strace
+  lm-sensors-detect
+  perl
+  perlbase-base
+  perlbase-bytes
+  perlbase-class
+  perlbase-config
+  perlbase-cwd
+  perlbase-errno
+  perlbase-essential
+  perlbase-fcntl
+  perlbase-file
+  perlbase-filehandle
+  perlbase-i18n
+  perlbase-integer
+  perlbase-io
+  perlbase-list
+  perlbase-locale
+  perlbase-params
+  perlbase-posix
+  perlbase-re
+  perlbase-scalar
+  perlbase-selectsaver
+  perlbase-socket
+  perlbase-symbol
+  perlbase-tie
+  perlbase-unicore
+  perlbase-utf8
+  perlbase-xsloader
 )
 
 for p in "${REMOVE_PKGS[@]}"; do
   disable_pkg "$p"
 done
 
-echo "==> 3. 显式确保核心保留项开启 (samba4 / mergerfs / upnp / quickstart / store / docker)"
-KEEP_PKGS=(
+echo "==> 3. 显式确保核心保留项与新增现代纯 JS 基底套件开启"
+KEEP_AND_ADD_PKGS=(
+  # iStoreOS 核心与共享/存储/容器
   quickstart
   luci-app-quickstart
   luci-i18n-quickstart-zh-cn
@@ -204,6 +244,8 @@ KEEP_PKGS=(
   luci-app-upnp
   luci-i18n-upnp-zh-cn
   miniupnpd-nftables
+  relayd
+  luci-proto-relay
   dockerd
   docker-compose
   luci-app-dockerman
@@ -211,11 +253,16 @@ KEEP_PKGS=(
   luci-app-diskman
   luci-app-hd-idle
   luci-app-ttyd
-  luci-app-ota
+
+  # 新增官方纯 JS 基底补充套件（零旧 Lua、零第三方源）
+  luci-app-filemanager
+  luci-i18n-filemanager-zh-cn
+  luci-app-uhttpd
+  luci-i18n-uhttpd-zh-cn
 )
 
-for p in "${KEEP_PKGS[@]}"; do
+for p in "${KEEP_AND_ADD_PKGS[@]}"; do
   enable_pkg "$p"
 done
 
-echo "==> 精简配置已生成: $OUTPUT_CFG"
+echo "==> 精简基底 v2 配置已生成: $OUTPUT_CFG"

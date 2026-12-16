@@ -16,6 +16,10 @@
   - 网络与容器：`upnp`、`relayd`、`wireguard`、`dockerd`、`docker-compose`、`dockerman (JS)`、`dnsmasq-full`、`kmod-nft-tproxy/socket`、`ttyd`
   - 通用 x86 全套硬件驱动与微码（有线/Wi-Fi 无线/USB 网卡、Intel/AMD 核显与 SR-IOV、KVM/VFIO）
 
+- **开箱即用签名软件源（彻底解决 25.12 `kmods` 404 问题）**：
+  - 编译时开启 `CONFIG_ALL_KMODS=y`（仅以 `=m` 编译，不增大固件体积），产物由仓库 EC 私钥统一签名并发布至本仓库 GitHub Pages；
+  - 固件内置对应签名公钥（`/etc/apk/keys/custom-25.12-feed.pem`），首次开机自动将 `distfeeds.list` 的 `kmods` 源指向本仓库 Pages，并预置同账号下的 `openwrt-25.12-feed` 自定义源（均加入 `sysupgrade` 保留清单）。
+
 ## 使用方法
 
 1. 在 GitHub 上新建一个公开仓库，推送本目录：
@@ -24,6 +28,7 @@
    git remote add origin https://github.com/<你的用户名>/istoreos-25.12-lite.git
    git push -u origin main
    ```
-2. 打开仓库的 **Actions** → 选择 **Build iStoreOS 25.12 Lite (x86_64 EFI)** → 点击 **Run workflow**。
-3. 编译完成后，在 **Releases** 或 **Artifacts** 下载 `*-squashfs-combined-efi.img.gz`。
-4. 解压 `.img` 后放入 Docker QEMU（`qemux/qemu`）中挂载 `/boot.img`（`DISK_DISABLE=Y` + `--tmpfs /storage:size=64m`）直接验证。
+2. （推荐，启用签名 `kmods` 源）在仓库 **Settings → Secrets and variables → Actions** 添加 `APK_SIGNING_KEY`（EC `prime256v1` 私钥 PEM，建议与配套 `openwrt-25.12-feed` 共用同一把私钥），并在 **Settings → Pages** 将 Source 设为 **GitHub Actions**。
+3. 打开仓库的 **Actions** → 选择 **Build iStoreOS 25.12 Lite (x86_64 EFI)** → 点击 **Run workflow**。
+4. 编译完成后，在 **Releases** 或 **Artifacts** 下载 `*-squashfs-combined-efi.img.gz`，配套 `kmods` 源将自动部署到 `https://<你的用户名>.github.io/istoreos-25.12-lite/`。
+5. 解压 `.img` 后放入 Docker QEMU（`qemux/qemu`）中挂载 `/boot.img`（`DISK_DISABLE=Y` + `--tmpfs /storage:size=64m`）直接验证。

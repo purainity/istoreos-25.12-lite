@@ -40,8 +40,8 @@ enable_opt() {
   echo "${opt}=y" >> "$OUTPUT_CFG"
 }
 
-echo "==> 1. 关闭官方全量 kmod / 无关构建选项，适配云编译空间与速度"
-disable_opt CONFIG_ALL_KMODS
+echo "==> 1. 开启全量 kmod (=m 不打入固件，用于发布配套签名 kmods 源)，关闭无关构建选项"
+enable_opt CONFIG_ALL_KMODS
 disable_opt CONFIG_IB
 disable_opt CONFIG_IB_STANDALONE
 disable_opt CONFIG_SDK

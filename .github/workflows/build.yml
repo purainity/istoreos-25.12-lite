@@ -11,6 +11,14 @@ on:
         description: "编译成功后同时发布 GitHub Release"
         type: boolean
         default: true
+      publish_kmods_pages:
+        description: "签名并发布配套 kmods 源到 GitHub Pages（需配置 APK_SIGNING_KEY）"
+        type: boolean
+        default: true
+      custom_feed_repo:
+        description: "预置进固件的配套自定义软件源仓库名（同账号下）"
+        required: true
+        default: "openwrt-25.12-feed"
       use_toolchain_cache:
         description: "使用 klever1988/cachewrtbuild 缓存工具链（大幅加速二次构建）"
         type: boolean
@@ -18,6 +26,12 @@ on:
 
 permissions:
   contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: "istoreos-25.12-lite-build"
+  cancel-in-progress: false
 
 env:
   TZ: Asia/Shanghai
@@ -28,6 +42,16 @@ jobs:
     runs-on: ubuntu-24.04
 
     steps:
+      - name: Verify APK_SIGNING_KEY when kmods Pages publishing is enabled
+        if: ${{ inputs.publish_kmods_pages }}
+        env:
+          APK_SIGNING_KEY: ${{ secrets.APK_SIGNING_KEY }}
+        run: |
+          if [[ -z "$APK_SIGNING_KEY" ]]; then
+            echo "ERROR: 开启 publish_kmods_pages 时，请先在仓库 Settings -> Secrets and variables -> Actions 中配置 APK_SIGNING_KEY（建议与 openwrt-25.12-feed 共用同一把 EC prime256v1 私钥）！" >&2
+            exit 1
+          fi
+
       - name: Install OpenWrt build dependencies (before maximize-build-space)
         env:
           DEBIAN_FRONTEND: noninteractive
@@ -103,6 +127,63 @@ jobs:
           make defconfig
           ../scripts/verify-config.sh .config
 
+      - name: Embed out-of-the-box signed kmods & custom APK feed config
+        env:
+          APK_SIGNING_KEY: ${{ secrets.APK_SIGNING_KEY }}
+          PUBLISH_KMODS: ${{ inputs.publish_kmods_pages }}
+          OWNER: ${{ github.repository_owner }}
+          REPO_NAME: ${{ github.event.repository.name }}
+          CUSTOM_FEED_REPO: ${{ inputs.custom_feed_repo }}
+        run: |
+          mkdir -p openwrt/files/etc/apk/keys \
+                   openwrt/files/etc/apk/repositories.d \
+                   openwrt/files/etc/uci-defaults \
+                   openwrt/files/lib/upgrade/keep.d
+
+          # 1. 预置统一签名公钥（同时用于验签本固件 kmods 源与配套 openwrt-25.12-feed 自定义源）
+          if [[ -n "$APK_SIGNING_KEY" ]]; then
+            KEY_TMP="$(mktemp)"
+            trap 'rm -f "$KEY_TMP"' EXIT
+            chmod 600 "$KEY_TMP"
+            printf '%s\n' "$APK_SIGNING_KEY" > "$KEY_TMP"
+            openssl ec -in "$KEY_TMP" -pubout -out openwrt/files/etc/apk/keys/custom-25.12-feed.pem 2>/dev/null
+          fi
+
+          # 2. 预置配套自定义 APK 软件源（开箱即用，无需手工配置）
+          if [[ -n "$CUSTOM_FEED_REPO" ]]; then
+            cat > openwrt/files/etc/apk/repositories.d/customfeeds.list <<EOF
+          https://${OWNER}.github.io/${CUSTOM_FEED_REPO}/x86_64/packages.adb
+          EOF
+          fi
+
+          # 3. 保留 sysupgrade 升级时的公钥与自定义源配置
+          cat > openwrt/files/lib/upgrade/keep.d/istoreos-25.12-lite <<'EOF'
+          /etc/apk/keys/custom-25.12-feed.pem
+          /etc/apk/repositories.d/customfeeds.list
+          EOF
+
+          # 4. 首次开机自动将 distfeeds.list 中 404 的上游 kmods 行指向本仓库配套签名 kmods Pages 源
+          if [[ "$PUBLISH_KMODS" == "true" ]]; then
+            cat > openwrt/files/etc/uci-defaults/99-istoreos-lite-kmods-feed <<EOF
+          #!/bin/sh
+          DIST="/etc/apk/repositories.d/distfeeds.list"
+          if [ -f "\$DIST" ]; then
+            sed -i -E "s|^https?://[^/]+/.*/targets/x86/64/kmods/([^/]+)/packages\\.adb\$|https://${OWNER}.github.io/${REPO_NAME}/kmods/\\1/packages.adb|" "\$DIST"
+          fi
+          exit 0
+          EOF
+          else
+            cat > openwrt/files/etc/uci-defaults/99-istoreos-lite-kmods-feed <<'EOF'
+          #!/bin/sh
+          DIST="/etc/apk/repositories.d/distfeeds.list"
+          if [ -f "$DIST" ]; then
+            sed -i -E 's|^(https?://[^/]+/.*/targets/x86/64/kmods/[^/]+/packages\.adb)$|# \1|' "$DIST"
+          fi
+          exit 0
+          EOF
+          fi
+          chmod +x openwrt/files/etc/uci-defaults/99-istoreos-lite-kmods-feed
+
       - name: Download source packages
         working-directory: openwrt
         run: |
@@ -110,11 +191,28 @@ jobs:
           find dl -size -1024c -exec ls -l {} \;
           find dl -size -1024c -delete
 
-      - name: Compile firmware
+      - name: Compile firmware & all kmods (=m)
         working-directory: openwrt
         run: |
           echo "Compiling with $(nproc) threads..."
           make -j$(nproc) || make -j1 V=s
+
+      - name: Sign kmods repository & prepare GitHub Pages site
+        if: ${{ inputs.publish_kmods_pages }}
+        env:
+          APK_SIGNING_KEY: ${{ secrets.APK_SIGNING_KEY }}
+        run: |
+          KEY_TMP="$(mktemp)"
+          trap 'rm -f "$KEY_TMP"' EXIT
+          chmod 600 "$KEY_TMP"
+          printf '%s\n' "$APK_SIGNING_KEY" > "$KEY_TMP"
+          ./scripts/sign-kmods-pages.sh openwrt kmods-site "$KEY_TMP"
+
+      - name: Upload kmods GitHub Pages artifact
+        if: ${{ inputs.publish_kmods_pages }}
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: kmods-site
 
       - name: Collect build artifacts
         run: |
@@ -146,7 +244,20 @@ jobs:
             基于官方 `istoreos/istoreos` (`${{ inputs.branch }}` @ `${{ env.ISTOREOS_SHA }}`) + 官方 `x86_64_efi` `config.seed` 精简构建。
 
             - **保留**：QuickStart、Sandbox 沙箱、iStore 商店及系统备份、Docker / Dockerman JS、Samba4 + wsdd2、MergerFS、UPnP、Relayd、DiskMan、hd-idle、ttyd、全套通用 x86 有线/无线网卡/核显/KVM 驱动。
-            - **新增官方纯 JS 基底**：`luci-app-filemanager`、`luci-app-uhttpd`（不引入任何第三方源）。
+            - **新增官方纯 JS 基底**：`luci-app-filemanager`、`luci-app-uhttpd`。
+            - **开箱即用软件源**：全量 `kmod-*` 已编译签名发布至本仓库 GitHub Pages 并自动替换 `distfeeds.list` 中的 `kmods` 行（彻底解决 25.12 `apk` 网页安装报 404 问题）；同时预置统一签名公钥与配套 `openwrt-25.12-feed` 自定义源。
             - **精简**：linkease、ddnsto、unishare + webdav2、davfs2、cifs-mount、oaf (appfilter)、ddns、nfs、modem (4G/5G/ADB 拨号)、ota、filetransfer、sstp、strace、perl + lm-sensors-detect。
             - **分区布局**：128M boot + 256M squashfs rootfs + 独立 overlay（与官方完全一致）。
           files: out/*
+
+  deploy_kmods:
+    needs: build
+    if: ${{ inputs.publish_kmods_pages }}
+    runs-on: ubuntu-24.04
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy signed kmods feed to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

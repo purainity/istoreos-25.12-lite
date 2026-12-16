@@ -76,11 +76,19 @@ MUST_BE_PRESENT=(
   luci-app-uhttpd
 )
 
-echo "==> 检查已剔除的软件包是否被依赖拉回..."
+echo "==> 检查已剔除的软件包是否被依赖拉回固件镜像 (=y)..."
 for p in "${MUST_BE_ABSENT[@]}"; do
-  if grep -Eq "^CONFIG_PACKAGE_${p}=(y|m)$" "$CFG"; then
-    echo "  [FAIL] 不应存在的包被重新启用了: $p"
-    FAIL=1
+  if [[ "$p" == kmod-* ]]; then
+    # 开启 CONFIG_ALL_KMODS=y 时 kmod-* 会以 =m 编译到外部 kmods 源，只需确保未以 =y 打进固件
+    if grep -Eq "^CONFIG_PACKAGE_${p}=y$" "$CFG"; then
+      echo "  [FAIL] 不应打进固件的 kmod 被设为 =y: $p"
+      FAIL=1
+    fi
+  else
+    if grep -Eq "^CONFIG_PACKAGE_${p}=(y|m)$" "$CFG"; then
+      echo "  [FAIL] 不应存在的包被重新启用了: $p"
+      FAIL=1
+    fi
   fi
 done
 
@@ -94,6 +102,7 @@ done
 
 echo "==> 检查关键架构与分区参数..."
 for opt in \
+  "CONFIG_ALL_KMODS=y" \
   "CONFIG_TARGET_x86_64=y" \
   "CONFIG_GRUB_EFI_IMAGES=y" \
   "CONFIG_TARGET_KERNEL_PARTSIZE=128" \

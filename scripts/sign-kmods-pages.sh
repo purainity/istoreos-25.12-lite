@@ -10,15 +10,12 @@ SITE_DIR="$(realpath -m "${2:-kmods-site}")"
 KEY_FILE="$(realpath "${3:-feed.pem}")"
 
 APK_BIN="$OWRT_DIR/staging_dir/host/bin/apk"
-KMODS_ROOT="$OWRT_DIR/bin/targets/x86/64/kmods"
+TARGET_BIN="$OWRT_DIR/bin/targets/x86/64"
+KMODS_ROOT="$TARGET_BIN/kmods"
+PKGS_ROOT="$TARGET_BIN/packages"
 
 if [[ ! -x "$APK_BIN" ]]; then
   echo "ERROR: host apk binary not found at $APK_BIN" >&2
-  exit 1
-fi
-
-if [[ ! -d "$KMODS_ROOT" ]]; then
-  echo "ERROR: kmods output directory not found at $KMODS_ROOT" >&2
   exit 1
 fi
 
@@ -27,12 +24,41 @@ openssl ec -in "$KEY_FILE" -check -noout >/dev/null 2>&1 || {
   exit 1
 }
 
-VERMAGIC_DIR="$(find "$KMODS_ROOT" -mindepth 1 -maxdepth 1 -type d | head -n 1)"
-if [[ -z "$VERMAGIC_DIR" ]]; then
-  echo "ERROR: No vermagic directory found under $KMODS_ROOT" >&2
+# 1) 优先从 bin/targets/x86/64/kmods/<vermagic> 获取；否则从固件 rootfs 的 distfeeds.list 精确解析 vermagic
+VERMAGIC=""
+SRC_DIR=""
+if [[ -d "$KMODS_ROOT" ]]; then
+  VERMAGIC_DIR="$(find "$KMODS_ROOT" -mindepth 1 -maxdepth 1 -type d | head -n 1 || true)"
+  if [[ -n "$VERMAGIC_DIR" ]]; then
+    VERMAGIC="$(basename "$VERMAGIC_DIR")"
+    SRC_DIR="$VERMAGIC_DIR"
+  fi
+fi
+
+if [[ -z "$VERMAGIC" ]]; then
+  DIST_ROOTFS="$(find "$OWRT_DIR/build_dir" -path '*/root-x86/etc/apk/repositories.d/distfeeds.list' 2>/dev/null | head -n 1 || true)"
+  if [[ -n "$DIST_ROOTFS" && -f "$DIST_ROOTFS" ]]; then
+    VERMAGIC="$(sed -nE 's|.*/targets/x86/64/kmods/([^/]+)/packages\.adb.*|\1|p' "$DIST_ROOTFS" | head -n 1 || true)"
+  fi
+fi
+
+if [[ -z "$VERMAGIC" && -d "$PKGS_ROOT" ]]; then
+  # 兜底：从编译产出的 kernel-*.apk 提取内核版本与 vermagic
+  KERN_APK="$(find "$PKGS_ROOT" -maxdepth 1 -name 'kernel-*.apk' | head -n 1 || true)"
+  if [[ -n "$KERN_APK" ]]; then
+    kver="$("$APK_BIN" adbdump "$KERN_APK" 2>/dev/null | sed -nE 's/^[[:space:]]*version:[[:space:]]*//p' | head -n 1)"
+    # kernel version 格式通常为 6.12.112~<hash>-r1 -> 转换为 6.12.112-1-<hash>
+    if [[ "$kver" =~ ^([0-9]+\.[0-9]+\.[0-9]+)~([0-9a-f]+)-r([0-9]+)$ ]]; then
+      VERMAGIC="${BASH_REMATCH[1]}-${BASH_REMATCH[3]}-${BASH_REMATCH[2]}"
+    fi
+  fi
+fi
+
+if [[ -z "$VERMAGIC" ]]; then
+  echo "ERROR: Failed to detect kernel vermagic from kmods dir, rootfs distfeeds.list, or kernel APK!" >&2
   exit 1
 fi
-VERMAGIC="$(basename "$VERMAGIC_DIR")"
+
 echo "==> 检测到当前构建内核 vermagic: $VERMAGIC"
 
 rm -rf "$SITE_DIR"
@@ -43,9 +69,17 @@ openssl ec -in "$KEY_FILE" -pubout -out "$PUB_KEY" 2>/dev/null
 PUB_SHA256="$(sha256sum "$PUB_KEY" | awk '{print $1}')"
 
 shopt -s nullglob
-KMOD_FILES=("$VERMAGIC_DIR"/*.apk)
+KMOD_FILES=()
+if [[ -n "$SRC_DIR" && -d "$SRC_DIR" ]]; then
+  KMOD_FILES=("$SRC_DIR"/*.apk)
+fi
+if [[ "${#KMOD_FILES[@]}" -eq 0 && -d "$PKGS_ROOT" ]]; then
+  echo "==> kmods 目录未单独拆出，直接从 $PKGS_ROOT 收集 kmod-*.apk 与 kernel-*.apk"
+  KMOD_FILES=("$PKGS_ROOT"/kmod-*.apk "$PKGS_ROOT"/kernel-*.apk)
+fi
+
 if [[ "${#KMOD_FILES[@]}" -eq 0 ]]; then
-  echo "ERROR: No .apk files found in $VERMAGIC_DIR" >&2
+  echo "ERROR: No kmod .apk files found in $KMODS_ROOT or $PKGS_ROOT" >&2
   exit 1
 fi
 
@@ -86,7 +120,6 @@ cp "$PUB_KEY" "$TRUST_TMP/custom-25.12-feed.pem"
 KMOD_COUNT="$("$APK_BIN" --keys-dir "$TRUST_TMP" --no-network --repositories-file /dev/null --repository "$DST_DIR/packages.adb" search | grep -c . || true)"
 echo "==> 验签通过！共签名索引 $KMOD_COUNT 个 kmod 内核模块"
 
-# 记录当前 vermagic 供后续查询
 printf '%s\n' "$VERMAGIC" > "$SITE_DIR/kmods/latest.txt"
 
 BUILD_DATE="$(date -u '+%Y-%m-%d %H:%M UTC')"

@@ -58,7 +58,7 @@ jobs:
         run: |
           sudo -E apt-get update -y
           sudo -E apt-get install -y --no-install-recommends \
-            ack antlr3 aria2 asciidoc autoconf automake autopoint binutils bison \
+            ack antlr3 aria2 asciidoc autoconf automake autopoint b43-fwcutter binutils bison \
             build-essential bzip2 ca-certificates ccache clang cmake coreutils cpio \
             curl device-tree-compiler fakeroot flex g++-multilib gawk gcc-multilib \
             genisoimage gettext git gperf gzip help2man intltool jq lib32gcc-s1 \
@@ -101,7 +101,7 @@ jobs:
         uses: klever1988/cachewrtbuild@main
         with:
           ccache: "false"
-          mixkey: ubuntu-24.04-x86_64-${{ inputs.branch }}
+          mixkey: ubuntu-24.04-x86_64-allkmods-${{ inputs.branch }}
           prefix: ${{ github.workspace }}/openwrt
 
       - name: Fetch and prune feeds.conf

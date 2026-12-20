@@ -133,27 +133,27 @@
 |---|---|---|---|
 | `luci-app-poweroff` | 网页“关机”按钮 | 2020 年旧 Lua 插件 | SSH / 网页终端执行 `poweroff`；网页按钮后续通过自建源装纯 JS 版 **`luci-app-poweroffdevice`** |
 | `luci-app-arpbind` | 静态 ARP IP/MAC 绑定 | Lean 老旧 Lua CBI 插件 | 原生 `网络 → DHCP/DNS → 静态地址分配` 满足 95% 场景；真需静态 ARP 可直接 `/etc/rc.local` 写 `ip neigh replace` |
-| `luci-app-eqos` | 按单 IP 上下行限速 | 老旧 Lua + 传统 `tc` | 后续通过自建源装 **`Bandix`**（eBPF + 纯 JS 现代限速）；或官方源按需装 **SQM (CAKE)** |
-| `luci-app-rtbwmon` | 局域网实时流量监控 | 界面老旧、机制偏传统 | 后续通过自建源装 **`Bandix`**（eBPF 零开销 + 现代 JS 实时曲线与历史统计） |
-| `luci-app-socat` | IPv6→IPv4 / TCP/UDP 端口转发 | 社区多为旧 Lua 版 | 后装 **`Lucky`**（现代 Go 单文件 + 独立 WebUI，一站式整合 STUN/端口转发/反代/DDNS/SSL） |
-| `luci-app-ddns` / `ddns-go` | 动态域名更新 | 传统 DDNS 过时；`ddns-go` 更新频繁属业务层 | 后装 **`ddns-go`** 或 **`Lucky`**（或 Docker 部署） |
-| `luci-app-autotimeset` | 可视化定时重启/开关网络 | 老旧 Lua 封装 | 原生 LuCI **`系统 → 计划任务 (crontab)`** + 官方源可选手动安装 **`Watchcat`** |
+| `luci-app-eqos` | 按单 IP 上下行限速 | 老旧 Lua + 传统 `tc` | 配套自定义源装 **`Bandix`** / **`Bandix Plus`**（eBPF + 纯 JS 现代限速）；或官方源按需装 **SQM (CAKE)** |
+| `luci-app-rtbwmon` | 局域网实时流量监控 | 界面老旧、机制偏传统 | 配套自定义源装 **`Bandix`** / **`Bandix Plus`**（eBPF 零开销 + 现代 JS 实时曲线与历史统计） |
+| `luci-app-socat` | IPv6→IPv4 / TCP/UDP 端口转发 | 社区多为旧 Lua 版 | 配套自定义源装纯 JS 版 **`luci-app-socat`**，或一站式 **`Lucky`**（STUN/端口转发/反代/DDNS/SSL） |
+| `luci-app-ddns` / `ddns-go` | 动态域名更新 | 传统 DDNS 过时；`ddns-go` 更新频繁属业务层 | 配套自定义源装 **`ddns-go`** + **`luci-app-ddns-go`** 或 **`Lucky`** |
+| `luci-app-autotimeset` | 可视化定时重启/开关网络 | 老旧 Lua 封装 | 配套自定义源装纯 JS 版 **`luci-app-taskplan`**（开机+定时任务中心），或原生 LuCI `计划任务 (crontab)` |
 | `luci-app-wan-mac` | 修改 WAN 口 MAC 克隆 | 功能完全重复 | 原生 LuCI **`网络 → 接口 → 设备 → 配置 → MAC 地址`** 已内置 |
 | `luci-app-ap-modem` | 访问桥接模式光猫后台 | 25.12 偶发失效且功能重复 | 原生 LuCI 在 WAN 物理口新建一个同网段静态 IP 别名接口（如 `192.168.1.2/24`）加入 WAN 防火墙区即可 |
-| `luci-app-filetransfer` / `linkease` 文件管理 | 网页传文件/浏览目录 | 旧 Lua / 闭源后端 | 基底已内置官方纯 JS **`luci-app-filemanager`** + 业务层 **OpenList** |
-| `luci-app-aria2` | HTTP / BT 离线下载 | 上游停更近 3 年，无 HTTP/2/3 | 轻量 HTTP 直链用 **OpenList 内置 SimpleHttp**；多线程断点续传用 Docker 部署 **`Gopeed`** |
-| 旧版 `luci-app-adguardhome` (Lua) | AdGuardHome 网页配置 | 2019 年老 Lua 架构 | 后装官方 `adguardhome` + **`terrytyc/luci-app-adguardhome`**（纯 JS + ucode + 内存运行防爆盘） |
+| `luci-app-filetransfer` / `linkease` 文件管理 | 网页传文件/浏览目录 | 旧 Lua / 闭源后端 | 基底已内置官方纯 JS **`luci-app-filemanager`**，配套自定义源另提供增强纯 JS **`luci-app-footstrap-files`** 与 **OpenList2** |
+| `luci-app-aria2` | HTTP / BT 离线下载 | 上游停更近 3 年，无 HTTP/2/3 | 轻量 HTTP 直链用 **OpenList2 内置 SimpleHttp**；多线程断点续传用 Docker 部署 **`Gopeed`** |
+| 旧版 `luci-app-adguardhome` (Lua) | AdGuardHome 网页配置 | 2019 年老 Lua 架构 | 配套自定义源装官方 `adguardhome` + 自研纯 JS **`luci-app-adguardhome2`**（4 种 DNS 模式、内存防爆盘与全量 CLI 支持） |
 
 ---
 
-## 六、最终打包镜像默认内置的 APK 软件源（实测自 `/rom/etc/apk/`）
+## 六、最终打包镜像默认内置的 APK 软件源（实测自 `/etc/apk/`）
 
-编译产出的精简镜像默认内置以下软件源配置与验签公钥：
+编译产出的精简镜像默认内置以下软件源配置、验签公钥与 `sysupgrade` 保留清单：
 
-1. **`/etc/apk/repositories.d/distfeeds.list`**（OpenWrt 25.12.6 国内 CERNET 镜像，共 8 条）：
+1. **`/etc/apk/repositories.d/distfeeds.list`**（OpenWrt 25.12.6 国内 CERNET 镜像 7 条 + 本仓库自签 `kmods` 源 1 条，共 8 条全部可用、零 404）：
    - `https://mirrors.cernet.edu.cn/openwrt/releases/25.12.6/targets/x86/64/packages/packages.adb`（目标核心包）
    - `https://mirrors.cernet.edu.cn/openwrt/releases/25.12.6/packages/x86_64/base/packages.adb`（基础组件）
-   - `https://mirrors.cernet.edu.cn/openwrt/releases/25.12.6/targets/x86/64/kmods/6.12.112-1-<自编译vermagic>/packages.adb`（⚠️ 自编译内核哈希与官方不同，此行会 404，属正常现象，不影响其余 7 个用户态官方源正常使用 10,000+ 包）
+   - `https://<owner>.github.io/istoreos-25.12-lite/kmods/6.12.112-1-<自编译vermagic>/packages.adb`（由本仓库 `CONFIG_ALL_KMODS=y` 编出并统一 EC 签名发布的配套全量内核模块源，首次开机由 `uci-defaults` 自动重写替换原 404 上游地址，网页端「系统 → 软件包」可直接在线安装任意冷门 `kmod-*`）
    - `https://mirrors.cernet.edu.cn/openwrt/releases/25.12.6/packages/x86_64/luci/packages.adb`（官方 LuCI 插件）
    - `https://mirrors.cernet.edu.cn/openwrt/releases/25.12.6/packages/x86_64/packages/packages.adb`（官方软件仓库）
    - `https://mirrors.cernet.edu.cn/openwrt/releases/25.12.6/packages/x86_64/routing/packages.adb`（路由协议包）
@@ -161,6 +161,7 @@
    - `https://mirrors.cernet.edu.cn/openwrt/releases/25.12.6/packages/x86_64/video/packages.adb`（多媒体包）
 2. **`/etc/apk/repositories.d/compat.list`**（iStoreOS 兼容源，1 条）：
    - `https://istore.istoreos.com/repo-apk/all/compat/packages.adb`
-3. **`/etc/apk/repositories.d/customfeeds.list`**（留空，供用户自由添加 `@terrytyc`、`@gunanovo` 或自建 GitHub Pages 追新源）。
-4. **内置验签公钥 (`/etc/apk/keys/`)**：`openwrt-25.12.pem`、`istore.pem`、`public-key.pem`（本次自编译构建密钥）。
+3. **`/etc/apk/repositories.d/customfeeds.list`**（开箱预置配套统一签名源，1 条）：
+   - `https://<owner>.github.io/openwrt-25.12-feed/x86_64/packages.adb`（已做 `2` 后缀零重名避让，无需 `@tag` 即可在网页与命令行直接搜索、安装与更新）
+4. **内置验签公钥 (`/etc/apk/keys/`)**：`openwrt-25.12.pem`、`istore.pem`、`public-key.pem`、`custom-25.12-feed.pem`（同时验签本仓库 `kmods` 源与配套 `openwrt-25.12-feed` 自定义源，并已写入 `/lib/upgrade/keep.d/istoreos-25.12-lite` 在 `sysupgrade` 时自动保留）。
 5. **iStore 商店独立源（仅在 `is-opkg` 运行时临时加载，不写入系统 `/etc/apk/repositories.d/`）**：`https://istore.istoreos.com/repo-apk/{x86_64/nas, all/nas_luci, all/store, all/meta}/packages.adb`。

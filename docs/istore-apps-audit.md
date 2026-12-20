@@ -24,7 +24,7 @@
 | **frpc** | `frpc` | `1.0.0-r2` | `frpc`, `luci-i18n-frpc-zh-cn`, `luci-app-frpc` | 纯 JS | ✅ 活跃 | **📦 按需手动 apk add 安装** | 官方纯 JS，直接 `apk add frpc luci-app-frpc luci-i18n-frpc-zh-cn` |
 | **frps** | `frps` | `1.0.0-r2` | `frps`, `luci-i18n-frps-zh-cn`, `luci-app-frps` | 纯 JS | ✅ 活跃 | **📦 按需手动 apk add 安装** | 官方纯 JS，有公网服务端需求时直接 `apk add` |
 | **硬盘休眠** | `hd-idle` | `1.05-r2` | `hd-idle`, `luci-i18n-hd-idle-zh-cn`, `luci-app-hd-idle` | 纯 JS | ✅ 稳定 | **✅ 已打进基底** | 固件基底已内置 `hd-idle` + `luci-app-hd-idle` |
-| **主机流量统计** | `nlbwmon` | `1.0.0-r2` | `nlbwmon`, `luci-i18n-nlbwmon-zh-cn`, `luci-app-nlbwmon` | 纯 JS | ✅ 稳定 | **🔄 有更好替代品** | 现代替代：**`timsaya/openwrt-bandix` + `luci-app-bandix`**（eBPF 零开销 + 纯 JS 实时曲线与限速） |
+| **主机流量统计** | `nlbwmon` | `1.0.0-r2` | `nlbwmon`, `luci-i18n-nlbwmon-zh-cn`, `luci-app-nlbwmon` | 纯 JS | ✅ 稳定 | **🔄 有更好替代品** | 现代替代：配套源 **`bandix`**（单网口）或 **`bandix-plus`**（多网口/VLAN），eBPF 零开销 + 纯 JS 实时曲线与限速 |
 | **Nut** | `nut` | `1.0.0-r1` | `luci-app-nut`, `luci-i18n-nut-zh-cn`, `nut`, `nut-server`, `nut-upsc`, `nut-upscmd`, `nut-upslog`, `nut-upsmon`, `nut-upsrw`, `nut-upssched`, `nut-web-cgi`, `nut-driver-usbhid-ups`, `nut-driver-dummy-ups`, `collectd-mod-nut` | 纯 JS | ✅ 活跃 | **📦 按需手动 apk add 安装** | 官方纯 JS，接 USB UPS 时直接 `apk add` 对应驱动与 `luci-app-nut` |
 | **OpenList网盘** | `openlist` | `4.1.0-r1` | `luci-i18n-openlist-zh-cn`, `openlist`, `luci-app-openlist` | 纯 JS | ⚠️ 官方源略滞后 | **📦 按需手动 apk add 安装** | 可直接官方源 `apk add`；若需紧跟上游最新 Release，建议使用 `sbwml/luci-app-openlist2` 或第三方签名 `apk` 源 |
 | **SFTP服务** | `sftp` | `20210426-r1` | `openssh-sftp-server` | 纯服务 | ✅ 稳定 | **✅ 已打进基底** | 即 `openssh-sftp-server`，固件基底已内置 |
@@ -102,13 +102,13 @@
 |---|---|---|---|---|---|---|---|
 | **51DDNS 远程控制** | `51ddns` | `0.6.6-r1` | `51ddns-agent`, `luci-app-51ddns`, `luci-i18n-51ddns-zh-cn` | 旧 Lua / 独立服务 | ⚠️ 商业小众 | **🔄 有更好替代品** | 需专用账号；替代方案：官方 **`frpc`** / **`Tailscale`** / **`Cloudflared`** / **`Lucky`** |
 | **AgentFlow** | `agentflow` | `0.3.5-r11` | `agentflow`, `luci-app-agentflow` | 旧 Lua | ✅ 新兴 AI 应用 | **🐳 按需手动 Docker (Compose) 装** | AI 编排属重应用层，建议放 Docker 容器隔离运行，避免污染路由器 `/` |
-| **AirConnect** | `airconnect` | `1.0.13-r20221214` | `airconnect`, `luci-app-airconnect`, `luci-i18n-airconnect-zh-cn` | 旧 Lua | ⚠️ 2022 老打包/旧 Lua | **🐳 按需手动 Docker (Compose) 装** | 建议直接 Docker 部署上游最新 `1activegeek/airconnect` |
+| **AirConnect** | `airconnect` | `1.0.13-r20221214` | `airconnect`, `luci-app-airconnect`, `luci-i18n-airconnect-zh-cn` | 旧 Lua | ⚠️ 2022 老打包/旧 Lua | **🔄 有更好替代品** | 现代纯 JS 替代：配套源已收录 **`sbwml/luci-app-airconnect`**（25.12 原生 `.apk`），或 Docker 部署 `1activegeek/airconnect` |
 | **AirPlay2** | `airplay2` | `1.0-r20230712` | `shairport-sync-openssl`, `luci-app-airplay2`, `luci-i18n-airplay2-zh-cn` | 旧 Lua | ⚠️ 旧 Lua 壳 | **📦 按需手动 apk add 安装** | 核心 `shairport-sync-openssl` 已在 OpenWrt 官方源，有声卡需求可直接 `apk add` |
 | **alist网盘** | `alist` | `3.44.0-r4` | `luci-i18n-alist-zh-cn`, `alist`, `luci-app-alist` | JS(上游已停) | ❌ 已过时/社区分裂 | **🔄 有更好替代品** | 老旧 `3.44.0`；现代替代：**`OpenList`**（活跃开源继承分支） |
 | **阿里云盘WebDAV** | `aliyundrive-webdav` | `2.3.3-r1` | `aliyundrive-webdav`, `luci-i18n-aliyundrive-webdav-zh-cn`, `luci-app-aliyundrive-webdav` | 旧 Lua | ⚠️ 单网盘旧 Lua | **🔄 有更好替代品** | 现代替代：**`OpenList`**（统一挂载多网盘并提供标准 WebDAV） |
 | **访问AP/光猫** | `ap-modem` | `1.0.4-r20230408` | `luci-app-ap-modem`, `luci-i18n-ap-modem-zh-cn` | 纯 JS | ⚠️ 25.12 偶发失效 | **🔄 有更好替代品** | 无需插件：在原生 LuCI `网络 → 接口` 给 WAN 物理口添加一个光猫同网段静态 IP 别名接口即可 |
 | **ARP绑定** | `arpbind` | `1.0.0-r1` | `luci-app-arpbind`, `luci-i18n-arpbind-zh-cn` | 旧 Lua | ⚠️ Lean 旧 Lua | **🔄 有更好替代品** | 95% 场景用原生 **`网络 → DHCP/DNS → 静态地址分配`**；确需静态 ARP 可在 `/etc/rc.local` 写 `ip neigh replace` |
-| **定时设置** | `autotimeset` | `1.5-r20220426` | `luci-app-autotimeset`, `luci-i18n-autotimeset-zh-cn` | 旧 Lua | ⚠️ 2022 旧 Lua | **🔄 有更好替代品** | 现代替代：原生 LuCI **`系统 → 计划任务 (crontab)`** + 官方源 **`Watchcat`** |
+| **定时设置** | `autotimeset` | `1.5-r20220426` | `luci-app-autotimeset`, `luci-i18n-autotimeset-zh-cn` | 旧 Lua | ⚠️ 2022 旧 Lua | **🔄 有更好替代品** | 现代纯 JS 替代：配套源 **`luci-app-taskplan`**（v3.0 开机+定时任务中心）或原生 LuCI `计划任务 (crontab)` |
 | **百度网盘** | `baidudrive` | `1.0.6-r7` | `luci-i18n-baidudrive-zh-cn`, `luci-app-baidudrive`, `baidudrive` | 旧 Lua | ❌ 闭源+旧 Lua | **🔄 有更好替代品** | 现代替代：**`OpenList`** |
 | **BaiduPCS-Web** | `baidupcs-web` | `3.7.4-r3` | `baidupcs-web`, `luci-app-baidupcs-web` | 旧 Lua | ⚠️ 老旧 Lua | **🔄 有更好替代品** | 现代替代：**`OpenList`** |
 | **BeeconMini-自组网** | `beeconmini` | `2.0.12-r1` | `bxplug` | 旧 Lua / 独立服务 | ❌ 闭源商业硬件 | **❌ 不推荐** | 特定厂商硬件闭源插件 |
@@ -161,11 +161,11 @@
 | **qBittorrent下载器** | `qbittorrent` | `4.6.7-r1` | `qBittorrent-static`, `luci-app-qbittorrent`, `luci-i18n-qbittorrent-zh-cn` | 旧 Lua / 独立服务 | ⚠️ 版本滞后 (4.6.7) | **🐳 按需手动 Docker (Compose) 装** | 有 BT 下载需求建议直接 Docker Compose 部署上游最新 `5.x` 镜像 |
 | **qBittorrent增强版** | `qbittorrent-ee` | `4.6.7.10-r2` | `qBittorrent-EE`, `luci-app-qbittorrent-ee`, `luci-i18n-qbittorrent-ee-zh-cn` | 旧 Lua / 独立服务 | ⚠️ 版本滞后 (4.6.7) | **🐳 按需手动 Docker (Compose) 装** | 同上，直接 Docker 部署最新镜像 |
 | **奇游联机宝加速器** | `qiyougamebooster` | `1.2.0-r1` | `qiyougamebooster`, `luci-i18n-qiyougamebooster-zh-cn`, `luci-app-qiyougamebooster` | 旧 Lua | ❌ 闭源收费加速器 | **❌ 不推荐** | 商业主机游戏加速器 |
-| **Rclone** | `rclone` | `1.4.1-r4` | `rclone`, `rclone-ng`, `rclone-webui-react`, `luci-app-rclone`, `luci-i18n-rclone-zh-cn` | 旧 Lua | ⚠️ 旧 Lua 壳(核心在官方源) | **📦 按需手动 apk add 安装** | 直接从 OpenWrt 官方源 `apk add rclone` 命令行运行更干净稳定 |
-| **实时流量** | `rtbwmon` | `1.1.0-r1` | `luci-app-rtbwmon`, `luci-i18n-rtbwmon-zh-cn` | 旧 Lua | ⚠️ 老旧 Lua 流量监控 | **🔄 有更好替代品** | 现代替代：**`timsaya/openwrt-bandix` + `luci-app-bandix`**（eBPF + 纯 JS） |
-| **rtp2httpd** | `rtp2httpd` | `3.17.2-r1` | `rtp2httpd`, `luci-app-rtp2httpd`, `luci-i18n-rtp2httpd-zh-cn` | 纯 JS | ✅ 活跃 + 纯 JS | **📦 按需手动 apk add 安装** | 目前 OpenWrt 上最现代高效的 IPTV 组播/RTSP/FCC 转发方案 |
+| **Rclone** | `rclone` | `1.4.1-r4` | `rclone`, `rclone-ng`, `rclone-webui-react`, `luci-app-rclone`, `luci-i18n-rclone-zh-cn` | 旧 Lua | ⚠️ 旧 Lua 壳(核心在官方源) | **🔄 有更好替代品** | 现代纯 JS 替代：官方核心 `rclone` + 配套源自研纯 JS **`luci-app-rclone`** 与精简中文现代前端 **`rclone-webui-angular`** |
+| **实时流量** | `rtbwmon` | `1.1.0-r1` | `luci-app-rtbwmon`, `luci-i18n-rtbwmon-zh-cn` | 旧 Lua | ⚠️ 老旧 Lua 流量监控 | **🔄 有更好替代品** | 现代替代：配套源 **`bandix`** / **`bandix-plus`**（eBPF + 纯 JS） |
+| **rtp2httpd** | `rtp2httpd` | `3.17.2-r1` | `rtp2httpd`, `luci-app-rtp2httpd`, `luci-i18n-rtp2httpd-zh-cn` | 纯 JS | ✅ 活跃 + 纯 JS | **📦 按需手动 apk add 安装** | 目前 OpenWrt 上最现代高效的 IPTV 组播/RTSP/FCC 转发方案（配套源已收录 25.12 `.apk`） |
 | **微信推送ServerChan** | `serverchan` | `2.01.3-r9` | `luci-app-serverchan` | 旧 Lua | ⚠️ Lean 旧 Lua | **🔄 有更好替代品** | 现代替代：Docker **`Apprise`** / **`Bark`** 或 Webhook |
-| **Socat端口转发** | `socat` | `2025.06.09-r1` | `luci-app-socat`, `luci-i18n-socat-zh-cn` | 旧 Lua | ⚠️ 旧 Lua 端口转发 | **🔄 有更好替代品** | 现代替代：**`Lucky`**（集成 IPv6→IPv4 转发/STUN/反代/DDNS/SSL）或原生防火墙转发 |
+| **Socat端口转发** | `socat` | `2025.06.09-r1` | `luci-app-socat`, `luci-i18n-socat-zh-cn` | 旧 Lua | ⚠️ 旧 Lua 端口转发 | **🔄 有更好替代品** | 现代纯 JS 替代：官方 `socat` + 配套源纯 JS **`luci-app-socat`**，或一站式 **`Lucky`** |
 | **SunPanel导航页** | `sunpanel` | `1.3.1-r8` | `luci-i18n-sunpanel-zh-cn`, `sunpanel`, `luci-app-sunpanel` | 旧 Lua 壳 + 现代独立 WebUI | ⚠️ 旧 Lua 壳(本体现代) | **🐳 按需手动 Docker (Compose) 装** | 优秀自托管导航页，直接 Docker Compose 部署上游最新镜像 |
 | **多线多拨** | `syncdial` | `2.1-r28` | `luci-app-mwan3helper`, `luci-i18n-mwan3helper-zh-cn`, `luci-app-syncdial` | 旧 Lua / 独立服务 | ⚠️ 运营商多拨 | **❌ 不推荐** | 绝大多数宽带运营商已封禁单线多拨 |
 | **系统便利工具** | `systools` | `1.1.1-r1` | `luci-app-systools`, `luci-i18n-systools-zh-cn` | 旧 Lua | ⚠️ 旧 Lua 运维脚本箱 | **📦 按需手动 apk add 安装** | 一次性排障工具箱，不建议常驻，遇问题时临时使用 |
@@ -177,7 +177,7 @@
 | **KMS服务器** | `vlmcsd` | `1113-r4` | `luci-i18n-vlmcsd-zh-cn`, `luci-app-vlmcsd`, `vlmcsd` | 旧 Lua | ⚠️ 旧 Lua | **❌ 不推荐** | 老旧非必要 KMS 工具 |
 | **FTP服务器** | `vsftpd` | `3.0.5-r1` | `vsftpd-alt`, `luci-app-vsftpd`, `luci-i18n-vsftpd-zh-cn` | 旧 Lua | ⚠️ 旧 Lua + 明文协议 | **🔄 有更好替代品** | FTP 已过时；替代方案：基底自带的加密 **`SFTP`** 与 **`Samba4`** |
 | **MAC地址生成器** | `wan-mac` | `1.0.1-r20230405` | `luci-app-wan-mac`, `luci-i18n-wan-mac-zh-cn` | 纯 JS | ✅ 纯 JS(功能重复) | **🔄 有更好替代品** | 原生 LuCI **`网络 → 接口 → 设备 → 配置 → MAC 地址`** 已内置此功能 |
-| **简单网络管控** | `webcontrol` | `1.2-r20240119` | `luci-app-timecontrol`, `luci-app-control-weburl`, `luci-app-control-webrestriction` | 旧 Lua / 独立服务 | ⚠️ 3 个老旧 Lua 捆绑 | **🔄 有更好替代品** | 现代替代：**`AdGuardHome`**（DNS 级过滤与家长控制） |
+| **简单网络管控** | `webcontrol` | `1.2-r20240119` | `luci-app-timecontrol`, `luci-app-control-weburl`, `luci-app-control-webrestriction` | 旧 Lua / 独立服务 | ⚠️ 3 个老旧 Lua 捆绑 | **🔄 有更好替代品** | 现代纯 JS 替代：配套源 **`luci-app-timecontrol`**（fw4/nftables 定时上网管控）+ **`luci-app-adguardhome2`**（DNS 级过滤） |
 | **迅雷快鸟** | `xlnetacc` | `1.0.5-r4` | `luci-app-xlnetacc`, `luci-i18n-xlnetacc-zh-cn` | 旧 Lua | ❌ 停服/失效商业加速 | **❌ 不推荐** | 迅雷快鸟多数地区已停服或失效 |
 | **ZeroTier** | `zerotier` | `1.3.0-r1` | `zerotier`, `luci-app-zerotier`, `luci-i18n-zerotier-zh-cn` | 旧 Lua | ⚠️ 旧 Lua 壳(核心在官方源) | **🔄 有更好替代品** | 核心在官方源可直接 `apk add zerotier`；现代异地组网体验更推荐 **`Tailscale`** / **`WireGuard`** |
 

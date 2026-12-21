@@ -74,7 +74,7 @@
 | **rtp2httpd** | 高性能 C 语言 IPTV 组播 / RTSP / FCC / 快切转 HTTP（替代 `udpxy`/`msd_lite`） | ✅ 纯 JS | `stackia/rtp2httpd` |
 | **EasyTier** | Rust 编写的去中心化 P2P 异地组网，国内直连打洞表现优秀 | 社区 LuCI + 控制台 | `EasyTier/luci-app-easytier` |
 | **Footstrap Files** | 现代化网页文件管理器（拖拽上传、代码高亮查找替换、十六进制编辑，仅依赖 `cgi-io`） | ✅ 纯 JS | `VizzleTF/luci-app-footstrap-files` |
-| **现代 ucode 主题集** | `Aurora`（Tailwind v4 + `Ctrl+K` 面板）、`Shadcn`（`shadcn/ui` 极简风）、`Outline`（ChatGPT 风格无刷新）、`Vantage`（现代仪表盘 + 中文）、`Proton2025`（现代双色 + 批量包上传）；官方源已原生收录 `luci-theme-footstrap` | ✅ ucode + 纯 JS | `eamonxg/luci-theme-aurora` / `eamonxg/luci-theme-shadcn` / `tickcount/luci-theme-outline` / `anothaDev/luci-theme-vantage` / `ChesterGoodiny/luci-theme-proton2025` |
+| **现代 ucode 主题集** | `Aurora`（Tailwind v4 + `Ctrl+K` 面板）、`Shadcn`（`shadcn/ui` 极简风）、`Outline`（ChatGPT 风格）、`Vantage`（现代仪表盘）、`Proton2025`（现代双色）、`Material3`（Material Design 3）、`Fluent`（微软 Fluent 2）、`UniWrt`（UniFi OS 风）、`Graphite`（工业灰 6 色盘）、`Aether`（动态侧栏）；官方源已原生收录 `luci-theme-footstrap` / `luci-theme-material` | ✅ ucode + 纯 JS | `eamonxg` / `tickcount` / `anothaDev` / `ChesterGoodiny` / `michioxd` / `LazuliKao` / `ox1d3x3` / `Zakkaus` / `mindwolf80` |
 
 ---
 

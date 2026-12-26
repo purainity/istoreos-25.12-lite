@@ -26,10 +26,10 @@
 | **硬盘休眠** | `hd-idle` | `1.05-r2` | `hd-idle`, `luci-i18n-hd-idle-zh-cn`, `luci-app-hd-idle` | 纯 JS | ✅ 稳定 | **✅ 已打进基底** | 固件基底已内置 `hd-idle` + `luci-app-hd-idle` |
 | **主机流量统计** | `nlbwmon` | `1.0.0-r2` | `nlbwmon`, `luci-i18n-nlbwmon-zh-cn`, `luci-app-nlbwmon` | 纯 JS | ✅ 稳定 | **🔄 有更好替代品** | 现代替代：配套源 **`bandix`**（单网口）或 **`bandix-plus`**（多网口/VLAN），eBPF 零开销 + 纯 JS 实时曲线与限速 |
 | **Nut** | `nut` | `1.0.0-r1` | `luci-app-nut`, `luci-i18n-nut-zh-cn`, `nut`, `nut-server`, `nut-upsc`, `nut-upscmd`, `nut-upslog`, `nut-upsmon`, `nut-upsrw`, `nut-upssched`, `nut-web-cgi`, `nut-driver-usbhid-ups`, `nut-driver-dummy-ups`, `collectd-mod-nut` | 纯 JS | ✅ 活跃 | **📦 按需手动 apk add 安装** | 官方纯 JS，接 USB UPS 时直接 `apk add` 对应驱动与 `luci-app-nut` |
-| **OpenList网盘** | `openlist` | `4.1.0-r1` | `luci-i18n-openlist-zh-cn`, `openlist`, `luci-app-openlist` | 纯 JS | ⚠️ 官方源略滞后 | **📦 按需手动 apk add 安装** | 可直接官方源 `apk add`；若需紧跟上游最新 Release，建议使用 `sbwml/luci-app-openlist2` 或第三方签名 `apk` 源 |
+| **OpenList网盘** | `openlist` | `4.1.0-r1` | `luci-i18n-openlist-zh-cn`, `openlist`, `luci-app-openlist` | 纯 JS | ⚠️ 官方源略滞后 | **📦 按需手动 apk add 安装** | 可直接官方源 `apk add`；若需紧跟上游最新 Release，推荐使用配套源收录的 **`openlist2`** + **`luci-app-openlist2`**（`2` 后缀零冲突） |
 | **SFTP服务** | `sftp` | `20210426-r1` | `openssh-sftp-server` | 纯服务 | ✅ 稳定 | **✅ 已打进基底** | 即 `openssh-sftp-server`，固件基底已内置 |
-| **smartdns** | `smartdns` | `1.0.0-r1` | `smartdns`, `luci-i18n-smartdns-zh-cn`, `luci-app-smartdns` | 纯 JS | ✅ 活跃 | **📦 按需手动 apk add 安装** | 官方纯 JS，按需 `apk add smartdns luci-app-smartdns luci-i18n-smartdns-zh-cn` |
-| **Tailscale（社区版）** | `tailscale-community` | `1.104.1-r1` | `tailscale`, `luci-app-tailscale-community`, `luci-i18n-tailscale-community-zh-cn` | 纯 JS | ⚠️ 官方核心版本固化 | **📦 按需手动 apk add 安装** | LuCI 纯 JS 直接从官方源 `apk add luci-app-tailscale-community`；核心建议改用 **`GuNanOvO/openwrt-tailscale`** 25.12 签名 `apk` 源获取 UPX 压缩最新版 |
+| **smartdns** | `smartdns` | `1.0.0-r1` | `smartdns`, `luci-i18n-smartdns-zh-cn`, `luci-app-smartdns` | 纯 JS | ⚠️ 官方 LuCI 滞后 (`1.2023.42`) | **📦 按需手动 apk add 安装** | 官方核心 `smartdns 48.5` 很新；界面推荐配套源最新纯 JS **`luci-app-smartdns2`**（与 `48.5` 对齐，避让官方旧界面） |
+| **Tailscale（社区版）** | `tailscale-community` | `1.104.1-r1` | `tailscale`, `luci-app-tailscale-community`, `luci-i18n-tailscale-community-zh-cn` | 纯 JS | ⚠️ 官方 LuCI 滞后于上游 `v4.x` | **📦 按需手动 apk add 安装** | 官方 25.12 核心 `tailscale` 持续跟进上游安全更新，直接官方源安装即可；界面推荐配套源基于 `Tokisaki-Galaxy` 最新 `v4.x` 构建的 **`luci-app-tailscale2`**（修复官方旧快照的 Exit Node 路由问题，避让 `26.xxx` 覆盖） |
 | **udpxy** | `udpxy` | `1.0.25.0-r2` | `luci-app-udpxy`, `luci-i18n-udpxy-zh-cn`, `udpxy` | 纯 JS | ⚠️ 较老但可用 | **🔄 有更好替代品** | 现代替代：**`rtp2httpd`**（原生支持组播/RTSP/FCC/快切 + 纯 JS 界面） |
 | **uHTTPd** | `uhttpd` | `20210426-r1` | `luci-app-uhttpd`, `luci-i18n-uhttpd-zh-cn` | 纯 JS | ✅ 活跃 | **✅ 已打进基底** | 纯 JS Web 后台配置，固件基底已内置 |
 
@@ -118,13 +118,13 @@
 | **Codex CLI for iStoreOS（社区插件）** | `codex-istore` | `0.1.0-r1` | `luci-app-codex-istore`, `luci-i18n-codex-istore-zh-cn` | 纯 JS | ✅ 2026 社区 JS | **❌ 不推荐** | 主路由不建议直接运行高权限 AI Agent CLI，建议容器隔离 |
 | **CPU频率限制** | `cpulimit` | `1.2.0-r1` | `cpulimit-ng`, `luci-app-cpulimit`, `luci-i18n-cpulimit-zh-cn` | 旧 Lua | ⚠️ 旧 Lua | **🔄 有更好替代品** | 现代替代：容器服务直接使用 Docker `--cpus` 资源限制 |
 | **CUPS打印服务** | `cups` | `1.3.1-r1` | `luci-app-cupsd`, `cups`, `libcups`, `libcupsmime`, `libcupscgi`, `libcupsppdc` | 旧 Lua | ⚠️ 旧 Lua 壳 | **🐳 按需手动 Docker (Compose) 装** | 有打印服务需求时建议 Docker 跑 CUPS，避免在路由器装大量打印库 |
-| **DDNS-GO** | `ddnsgo` | `6.12.2-r11` | `luci-app-ddns-go`, `luci-i18n-ddns-go-zh-cn`, `ddns-go` | 纯 JS | ✅ 活跃 + 纯 JS | **📦 按需手动 apk add 安装** | 优秀现代 Go DDNS；可手动装第三方 `.apk` 或用 Docker Compose 部署 |
+| **DDNS-GO** | `ddnsgo` | `6.12.2-r11` | `luci-app-ddns-go`, `luci-i18n-ddns-go-zh-cn`, `ddns-go` | 纯 JS | ✅ 活跃 + 纯 JS | **📦 按需手动 apk add 安装** | 优秀现代 Go DDNS；配套源已收录最新 **`ddns-go`** + 纯 JS **`luci-app-ddns-go`**，直接 `apk add` 即可 |
 | **DDNSTO路由远程** | `ddnsto` | `4.2.9-r2` | `ddnsto`, `luci-app-ddnsto`, `luci-i18n-ddnsto-zh-cn` | 旧 Lua | ❌ 闭源收费+旧 Lua | **🔄 有更好替代品** | 现代替代：**`Tailscale`** / **`Cloudflared`** / **`WireGuard`** / **`frpc`** |
 | **DiskMan磁盘管理** | `diskman` | `0.2.18-r1` | `luci-app-diskman`, `luci-i18n-diskman-zh-cn` | 旧 Lua | ✅ 活跃维护 | **✅ 已打进基底** | 固件基底已内置 `luci-app-diskman` |
 | **DockerGo** | `dockergo` | `0.1.0-r1` | `luci-app-dockergo`, `luci-i18n-dockergo-zh-cn` | 旧 Lua | ⚠️ 商业实验壳 | **🔄 有更好替代品** | 替代方案：固件内置的官方 **`Dockerman JS`** 或 Docker 部署 **`1Panel`** |
 | **Docker管理** | `dockermanager` | `0.1.2-r6` | `dockermanager`, `luci-app-dockermanager` | 旧 Lua | ⚠️ 商业套壳 | **🔄 有更好替代品** | 替代方案：固件内置的官方 **`Dockerman JS`** 或 Docker 部署 **`1Panel`** |
 | **eMMC健康检测** | `emmc-health` | `1.1.3-r1` | `luci-app-emmc-health` | 纯 JS | ✅ 现代纯 JS | **📦 按需手动 apk add 安装** | 仅板载 eMMC 设备按需使用；SSD/NVMe 设备可直接用内置 `DiskMan` / `smartctl` |
-| **IP限速** | `eqos` | `1.0.0-r2` | `luci-app-eqos`, `luci-i18n-eqos-zh-cn` | 旧 Lua | ⚠️ 老旧 Lua + tc | **🔄 有更好替代品** | 现代替代：**`Bandix`**（eBPF 可视化单机限速）或官方源 **`luci-app-sqm`**（CAKE 公平队列） |
+| **IP限速** | `eqos` | `1.0.0-r2` | `luci-app-eqos`, `luci-i18n-eqos-zh-cn` | 旧 Lua | ⚠️ 老旧 Lua + tc | **🔄 有更好替代品** | 现代替代：配套源 **`bandix`** / **`bandix-plus`**（eBPF 可视化单机限速）或官方源 **`luci-app-sqm`**（CAKE 公平队列） |
 | **FastNet 网络测速** | `fastnet` | `0.8.10-r23` | `fastnet`, `luci-app-fastnet`, `luci-i18n-fastnet-zh-cn` | 旧 Lua | ⚠️ 易有云工具/旧 Lua | **🔄 有更好替代品** | 替代方案：基底自带 **`iperf3`**，或 Docker 临时跑 **`OpenSpeedTest`** / **`HomeBox`** |
 | **浮动网关** | `floatip` | `1.1.0-r1` | `floatip`, `luci-app-floatip`, `luci-i18n-floatip-zh-cn` | 旧 Lua | ⚠️ 旧 Lua | **📦 按需手动 apk add 安装** | 双主路由 VRRP 高可用场景按需使用；单路由不需要 |
 | **Go-WebDAV** | `gowebdav` | `1.0.0-r2` | `gowebdav`, `luci-i18n-gowebdav-zh-cn`, `luci-app-gowebdav` | 旧 Lua | ⚠️ 2022 旧 Lua | **🔄 有更好替代品** | 现代替代：**`OpenList`** 或 Docker 部署轻量标准 WebDAV 容器 |
@@ -141,7 +141,7 @@
 | **易有云** | `linkease` | `3.0.0-r4` | `linkease-runtime-transition`, `linkease`, `luci-app-linkease`, `luci-lib-linkeasefile`, `luci-i18n-linkease-zh-cn` | 旧 Lua | ❌ 闭源商业 | **🔄 有更好替代品** | 文件管理替代：基底 **`luci-app-filemanager`** + **`OpenList`**；远程穿透替代：**`Tailscale`** / **`Cloudflared`** |
 | **易有云完整版** | `linkeasefull` | `3.0.32-r8` | `linkease-runtime-transition`, `linkease`, `linkeasefull`, `luci-app-linkeasefull`, `luci-app-linkeasefull-embed`, `luci-lib-linkeasefile`, `luci-i18n-linkeasefull-zh-cn` | 旧 Lua / 独立服务 | ❌ 闭源商业全家桶 | **🔄 有更好替代品** | 同上，使用开源组合替代 |
 | **PicoClaw AI 助手** | `luci-app-picoclaw` | `1.2.1-r1` | `luci-app-picoclaw` | 旧 Lua | ⚠️ 新兴 AI 套壳 | **🐳 按需手动 Docker (Compose) 装** | 建议放 Docker 容器 |
-| **Lucky** | `lucky` | `2.19.5-r1` | `luci-app-lucky`, `luci-i18n-lucky-zh-cn`, `lucky` | 旧 Lua 壳 + 现代独立 WebUI | ✅ 极其活跃(现代独立 WebUI) | **📦 按需手动 apk add 安装** | 全能 Go 单文件工具（DDNS/反代/HTTPS/STUN/端口转发），也可 Docker Compose 部署 |
+| **Lucky** | `lucky` | `2.19.5-r1` | `luci-app-lucky`, `luci-i18n-lucky-zh-cn`, `lucky` | 旧 Lua 壳 + 现代独立 WebUI | ✅ 极其活跃(现代独立 WebUI) | **📦 按需手动 apk add 安装** | 全能 Go 单文件工具（DDNS/反代/HTTPS/STUN/端口转发）；配套源已收录最新 **`lucky`** + **`luci-app-lucky`**，也可 Docker Compose 部署 |
 | **运行时环境** | `mise` | `0.1.1-r7` | `mise-runtime`, `luci-app-mise` | 旧 Lua | ⚠️ 路由装开发运行时 | **🐳 按需手动 Docker (Compose) 装** | 在路由器 `/` 安装多语言开发运行时极易撑爆 overlay，建议放 Debian 容器 |
 | **移动通信模组** | `modem` | `1.4.4-r20240513` | `luci-app-modem`, `luci-i18n-modem-zh-cn`, `quectel-CM-5G`, `sms-tool` | 旧 Lua / 独立服务 | ⚠️ 4G/5G 模组专用 | **📦 按需手动 apk add 安装** | 仅插有 4G/5G 蜂窝模组的设备按需安装（需搭配蜂窝驱动） |
 | **msd_lite** | `msd_lite` | `20250112-r1` | `msd_lite`, `luci-app-msd_lite`, `luci-i18n-msd_lite-zh-cn` | 旧 Lua | ⚠️ 旧 Lua | **🔄 有更好替代品** | IPTV 组播转发现代首选 **`rtp2httpd`**（纯 JS + 高性能 C 后端） |
@@ -156,7 +156,7 @@
 | **梨享雾计算OpenFog** | `openfog` | `685.1-r20261027` | `luci-app-fogvdn`, `luci-i18n-fogvdn-zh-cn` | 旧 Lua | ❌ 跑 PCDN/雾计算 | **❌ 不推荐** | 家用宽带跑 PCDN 极易触发运营商封号/限速 |
 | **节点小宝-远程助手** | `owjdxb` | `4.3.5-r20260911` | `owjdxb` | 旧 Lua / 独立服务 | ❌ 闭源商业穿透 | **🔄 有更好替代品** | 开源替代：**`Tailscale`** / **`Cloudflared`** / **`WireGuard`** |
 | **贝锐蒲公英** | `pgyvpn` | `1.9.0-r2` | `pgyvpn`, `luci-app-pgyvpn` | 旧 Lua | ❌ 闭源收费组网 | **🔄 有更好替代品** | 开源替代：**`Tailscale`** / **`WireGuard`** / **`EasyTier`** |
-| **关机** | `poweroff` | `1.0.0-r1` | `luci-i18n-poweroff-zh-cn`, `luci-app-poweroff` | 旧 Lua | ⚠️ 2020 旧 Lua | **🔄 有更好替代品** | 现代纯 JS 替代：**`sirpdboy/luci-app-poweroffdevice`**（无 Lua），或直接 SSH/ttyd 执行 `poweroff` |
+| **关机** | `poweroff` | `1.0.0-r1` | `luci-i18n-poweroff-zh-cn`, `luci-app-poweroff` | 旧 Lua | ⚠️ 2020 旧 Lua | **🔄 有更好替代品** | 现代纯 JS 替代：配套源 **`luci-app-poweroffdevice`**（纯 JS + ubus），或直接 SSH/ttyd 执行 `poweroff` |
 | **全能推送PushBot** | `pushbot` | `3.60-r1` | `luci-app-pushbot` | 旧 Lua | ⚠️ 旧 Lua 推送脚本 | **🔄 有更好替代品** | 现代替代：Docker 部署 **`Apprise`** / **`Gotify`** / **`Bark`** 或简单 Webhook 脚本 |
 | **qBittorrent下载器** | `qbittorrent` | `4.6.7-r1` | `qBittorrent-static`, `luci-app-qbittorrent`, `luci-i18n-qbittorrent-zh-cn` | 旧 Lua / 独立服务 | ⚠️ 版本滞后 (4.6.7) | **🐳 按需手动 Docker (Compose) 装** | 有 BT 下载需求建议直接 Docker Compose 部署上游最新 `5.x` 镜像 |
 | **qBittorrent增强版** | `qbittorrent-ee` | `4.6.7.10-r2` | `qBittorrent-EE`, `luci-app-qbittorrent-ee`, `luci-i18n-qbittorrent-ee-zh-cn` | 旧 Lua / 独立服务 | ⚠️ 版本滞后 (4.6.7) | **🐳 按需手动 Docker (Compose) 装** | 同上，直接 Docker 部署最新镜像 |
@@ -169,17 +169,17 @@
 | **SunPanel导航页** | `sunpanel` | `1.3.1-r8` | `luci-i18n-sunpanel-zh-cn`, `sunpanel`, `luci-app-sunpanel` | 旧 Lua 壳 + 现代独立 WebUI | ⚠️ 旧 Lua 壳(本体现代) | **🐳 按需手动 Docker (Compose) 装** | 优秀自托管导航页，直接 Docker Compose 部署上游最新镜像 |
 | **多线多拨** | `syncdial` | `2.1-r28` | `luci-app-mwan3helper`, `luci-i18n-mwan3helper-zh-cn`, `luci-app-syncdial` | 旧 Lua / 独立服务 | ⚠️ 运营商多拨 | **❌ 不推荐** | 绝大多数宽带运营商已封禁单线多拨 |
 | **系统便利工具** | `systools` | `1.1.1-r1` | `luci-app-systools`, `luci-i18n-systools-zh-cn` | 旧 Lua | ⚠️ 旧 Lua 运维脚本箱 | **📦 按需手动 apk add 安装** | 一次性排障工具箱，不建议常驻，遇问题时临时使用 |
-| **Tailscale（已废弃）** | `tailscale` | `0.0.6-r2` | `tailscaled`, `luci-app-tailscaler` | 旧 Lua / 独立服务 | ❌ 官方已标废弃 | **🔄 有更好替代品** | 现代替代：官方纯 JS **`luci-app-tailscale-community`** + **`GuNanOvO/openwrt-tailscale`** 最新 UPX 核心 |
+| **Tailscale（已废弃）** | `tailscale` | `0.0.6-r2` | `tailscaled`, `luci-app-tailscaler` | 旧 Lua / 独立服务 | ❌ 官方已标废弃 | **🔄 有更好替代品** | 现代替代：官方 `tailscale` 核心 + 配套源最新纯 JS **`luci-app-tailscale2`**（基于 `Tokisaki-Galaxy` 上游 `v4.x`） |
 | **Transmission** | `transmission` | `4.0.6-r4` | `transmission-daemon-openssl`, `transmission-web-control`, `luci-app-transmission`, `luci-i18n-transmission-zh-cn` | 纯 JS | ⚠️ 仅多打包旧 Web 主题 | **📦 按需手动 apk add 安装** | 直接从 OpenWrt 官方源 `apk add transmission-daemon luci-app-transmission`（纯 JS），或 Docker 部署 |
 | **UPS电源管理** | `ups-manager` | `1.0.1-r1` | `luci-app-ups-manager` | 纯 JS | ✅ 现代纯 JS | **📦 按需手动 apk add 安装** | 有 USB UPS 设备时可选，界面比官方 `nut` 更直观 |
 | **UU游戏加速器** | `uugamebooster` | `14.2.2-r1` | `uugamebooster`, `luci-i18n-uugamebooster-zh-cn`, `luci-app-uugamebooster` | 旧 Lua | ❌ 闭源收费加速器 | **❌ 不推荐** | 商业游戏加速器 |
 | **VirtualDog虚拟机** | `virtualdog` | `1.0.3-r1` | `luci-app-virtualdog`, `virtualdog` | 旧 Lua | ⚠️ 易有云虚拟化封装 | **🔄 有更好替代品** | 替代方案：标准 Docker **`qemux/qemu`** 容器，或底层部署 Proxmox VE |
-| **KMS服务器** | `vlmcsd` | `1113-r4` | `luci-i18n-vlmcsd-zh-cn`, `luci-app-vlmcsd`, `vlmcsd` | 旧 Lua | ⚠️ 旧 Lua | **❌ 不推荐** | 老旧非必要 KMS 工具 |
+| **KMS服务器** | `vlmcsd` | `1113-r4` | `luci-i18n-vlmcsd-zh-cn`, `luci-app-vlmcsd`, `vlmcsd` | 旧 Lua | ⚠️ iStore 为旧 Lua 版 | **🔄 有更好替代品** | 有局域网 KMS 需求时，推荐安装配套源收录的现代纯 JS 版 **`vlmcsd`** + **`luci-app-vlmcsd`** |
 | **FTP服务器** | `vsftpd` | `3.0.5-r1` | `vsftpd-alt`, `luci-app-vsftpd`, `luci-i18n-vsftpd-zh-cn` | 旧 Lua | ⚠️ 旧 Lua + 明文协议 | **🔄 有更好替代品** | FTP 已过时；替代方案：基底自带的加密 **`SFTP`** 与 **`Samba4`** |
 | **MAC地址生成器** | `wan-mac` | `1.0.1-r20230405` | `luci-app-wan-mac`, `luci-i18n-wan-mac-zh-cn` | 纯 JS | ✅ 纯 JS(功能重复) | **🔄 有更好替代品** | 原生 LuCI **`网络 → 接口 → 设备 → 配置 → MAC 地址`** 已内置此功能 |
 | **简单网络管控** | `webcontrol` | `1.2-r20240119` | `luci-app-timecontrol`, `luci-app-control-weburl`, `luci-app-control-webrestriction` | 旧 Lua / 独立服务 | ⚠️ 3 个老旧 Lua 捆绑 | **🔄 有更好替代品** | 现代纯 JS 替代：配套源 **`luci-app-timecontrol`**（fw4/nftables 定时上网管控）+ **`luci-app-adguardhome2`**（DNS 级过滤） |
 | **迅雷快鸟** | `xlnetacc` | `1.0.5-r4` | `luci-app-xlnetacc`, `luci-i18n-xlnetacc-zh-cn` | 旧 Lua | ❌ 停服/失效商业加速 | **❌ 不推荐** | 迅雷快鸟多数地区已停服或失效 |
-| **ZeroTier** | `zerotier` | `1.3.0-r1` | `zerotier`, `luci-app-zerotier`, `luci-i18n-zerotier-zh-cn` | 旧 Lua | ⚠️ 旧 Lua 壳(核心在官方源) | **🔄 有更好替代品** | 核心在官方源可直接 `apk add zerotier`；现代异地组网体验更推荐 **`Tailscale`** / **`WireGuard`** |
+| **ZeroTier** | `zerotier` | `1.3.0-r1` | `zerotier`, `luci-app-zerotier`, `luci-i18n-zerotier-zh-cn` | 旧 Lua | ⚠️ iStore 为旧 Lua 壳(核心在官方源) | **🔄 有更好替代品** | 推荐官方 `zerotier` 核心 + 配套源纯 JS **`luci-app-zerotier`**；新部署异地组网更推荐 **`Tailscale`** + **`luci-app-tailscale2`** 或 **`WireGuard`** |
 
 ---
 
@@ -189,6 +189,6 @@
 
 1. **固件基底层 (`/rom`)**：仅保留系统底座、全套硬件驱动、容器平台、基础文件共享与极少数纯 JS 系统运维工具（详见 [`package-audit-25.12.md`](package-audit-25.12.md)），**不焊死业务应用**。
 2. **原生 `apk` 软件层 (`/overlay`)**：
-   - 路由与网络级服务（如 DNS、组网、穿透、流量监控、IPTV 转发）优先直接从 **OpenWrt 25.12 官方源** 或 **带签名的上游/社区 `apk` 源**（支持 `@repo` 标签锁定，防止版本被覆盖）通过 `apk add` 安装；
-   - 对于官方源滞后或缺失、且无在线签名 `apk` 源的常用软件，推荐借助 OpenWrt 25.12 SDK + GitHub Actions/Pages 维护标准签名 `packages.adb` 软件源，实现原生 `apk update && apk upgrade` 一键追新。
+   - 路由与网络级服务（如 DNS、组网、穿透、流量监控、IPTV 转发）优先通过 **OpenWrt 25.12 官方源**、**本仓库配套签名 `kmods` 源** 与 **预置的统一 EC 签名 `openwrt-25.12-feed` 自定义源**（已采用 `2` 后缀零重名避让，无需 `@tag` 即可在 LuCI 网页与 `apk` 命令行直接安装和升级）按需安装；
+   - 对于官方源滞后或缺失的常用软件，通过 OpenWrt 25.12 SDK + GitHub Actions/Pages 自动构建并统一 EC 签名发布 `packages.adb`，实现原生 `apk update && apk upgrade` 一键追新。
 3. **容器应用层 (Docker / Compose)**：媒体中心、相册、网盘服务端、下载器、笔记、密码库、导航面板、AI 工具等全部交给 Docker Compose 隔离部署，与路由器系统彻底解耦。

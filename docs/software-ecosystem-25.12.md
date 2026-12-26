@@ -8,26 +8,29 @@
 
 | 软件 | 核心包（25.12.6 官方实测版本） | LuCI 界面包 | 界面形态 | 备注 |
 |---|---|---|---|---|
-| **Tailscale** | `tailscale` (`1.106.4-r1`) | `luci-app-tailscale-community` | 纯 JS + ucode | 官方 25.12 分支持续同步上游安全更新（仅落后几天）；除非闪存吃紧需 UPX 压缩版（`GuNanOvO/openwrt-tailscale`），否则直接用官方源即可 |
 | **Transmission** | `transmission-daemon` (`4.1.3-r1`) | `luci-app-transmission` + `transmission-web` | 纯 JS + 独立 WebUI | 原生 C 守护进程，内存极轻、直写硬盘，体验优于 Docker |
-| **FRP** | `frpc` / `frps` (`0.66.0-r1`) | `luci-app-frpc` / `luci-app-frps` | 纯 JS | 完整支持新版 TOML 配置 |
+| **FRP** | `frpc` / `frps` (`0.66.0-r2`) | `luci-app-frpc` / `luci-app-frps` | 纯 JS | 完整支持新版 TOML 配置（注：官方核心略落后于上游 `0.72.x`，日常够用且与官方 LuCI 对齐） |
 | **SQM 流控** | `sqm-scripts` (`1.7.2-r1`) | `luci-app-sqm` | 纯 JS | 配合内核 CAKE 队列防缓冲膨胀 |
 | **Watchcat** | `watchcat` (`1-r25`) | `luci-app-watchcat` | 纯 JS | 断网自动重连 WAN 或重启设备 |
 | **banIP** | `banip` (`1.9.2-r6`) | `luci-app-banip` | 纯 JS | 原生对接 fw4/nftables 拦截恶意 IP |
 | **mwan3** | `mwan3` (`2.12.0-r3`) | `luci-app-mwan3` | 纯 JS | 多宽带负载均衡与故障转移 |
-| **PBR** | `pbr` (`1.2.2-r20`) | `luci-app-pbr` | 纯 JS | 按源 IP / 域名 / 接口策略路由 |
+| **PBR** | `pbr` (`1.2.4-r4`) | `luci-app-pbr` | 纯 JS | 按源 IP / 域名 / 接口策略路由 |
 | **NUT (UPS)** | `nut` (`2.8.4-r1`) | `luci-app-nut` | 纯 JS | 接 USB UPS 实现断电自动安全关机 |
+| **ACME / NATMap / LibreSpeed / ksmbd** | `acme-acmesh` / `natmap` / `librespeed-go` / `ksmbd-server` | `luci-app-acme` / `luci-app-natmap` / `luci-app-librespeed` / `luci-app-ksmbd` | 纯 JS | OpenWrt 25.12 官方源新增或完善的一批纯 JS 实用件，按需直接 `apk add` |
 | **文件管理器 / uHTTPd** | 系统内置 | `luci-app-filemanager` / `luci-app-uhttpd` | 纯 JS | 已打进精简基底 |
 
 ---
 
 ## 二、官方源核心活跃，但官方 LuCI 简陋或滞后
 
+部分软件的官方 25.12 核心紧跟上游，但 `openwrt/luci` 中的界面包长期停留在早期快照（仅随主库翻译提交递增 `26.xxx` CalVer 版本号）或功能较基础：
+
 | 软件 | 核心包（25.12.6 官方实测版本） | 官方 LuCI 现状 | 推荐替代界面 / 方案 |
 |---|---|---|---|
-| **AdGuard Home** | `adguardhome` (`1.0.1-r1`) | `luci-app-adguardhome` 功能较基础，缺灵活 DNS 接管、YAML 校验与防爆盘机制 | 核心用官方源；配套自定义源提供自研零冲突纯 JS 版 **`luci-app-adguardhome2`**（`2` 后缀避开官方 `26.xxx` 重名覆盖；支持 4 种 fw4/IPv6 DNS 接管且统一以 `5553` 作为备用/上游端口、RAM 内存防爆盘与无重启回写、`rsync` 可选降级、查询日志空间保护、计划任务截短、全量 CLI、Go 调优与 procd 沙箱、带 `--check-config` 校验的 YAML 编辑器与双日志） |
-| **Cloudflared** | `cloudflared` (`2026.12.1-r1`) | `luci-app-cloudflared` (`1.2-r1`) 较简陋，仅能填单 Token，无状态/日志/协议与本地 YAML 编辑 | 核心直接用官方源；配套自定义源提供自研零冲突纯 JS 版 **`luci-app-cloudflared2`**（`2` 后缀避重名，完整覆盖 `cloudflared tunnel` 全部 CLI 参数、在线 YAML 编辑器与实时日志） |
-| **SmartDNS** | `smartdns` (`48.5-r1`) | `luci-app-smartdns` (`1.2023.42-r1`) 界面多年未跟进新版本参数 | 核心很新；如需完整新特性建议直接编辑配置文件或关注上游 `pymumu/luci-app-smartdns` 25.12 适配 |
+| **AdGuard Home** | `adguardhome` (`1.0.3-r1`) | `luci-app-adguardhome` 功能较基础，缺灵活 DNS 接管、YAML 校验与防爆盘机制 | 核心用官方源；配套自定义源提供自研零冲突纯 JS 版 **`luci-app-adguardhome2`**（`2` 后缀避开官方 `26.xxx` 重名覆盖；支持 4 种 fw4/IPv6 DNS 接管且统一以 `5553` 作为备用/上游端口、RAM 内存防爆盘与无重启回写、`rsync` 可选降级、查询日志空间保护、计划任务截短、全量 CLI、Go 调优与 procd 沙箱、带 `--check-config` 校验的 YAML 编辑器与双日志） |
+| **Cloudflared** | `cloudflared` (`2026.12.2-r1`) | `luci-app-cloudflared` (`1.2-r1`) 较简陋，仅能填单 Token，无状态/日志/协议与本地 YAML 编辑 | 核心直接用官方源；配套自定义源提供自研零冲突纯 JS 版 **`luci-app-cloudflared2`**（`2` 后缀避重名，完整覆盖 `cloudflared tunnel` 全部 CLI 参数、在线 YAML 编辑器与实时日志） |
+| **Tailscale** | `tailscale` (`1.106.4-r2`) | `luci-app-tailscale-community` 在 `openwrt-25.12` 中代码停留在早期快照（仅翻译滚动更新 `26.xxx`），缺失上游 `v4.x` 的 `tailscale-settings` 开机重放、`dns_mode` 及 Exit Node 防火墙修复（`openwrt/luci#9529`） | 核心直接用官方源（安全更新持续同步；仅极小闪存才需 UPX 版 `GuNanOvO/openwrt-tailscale`）；界面推荐配套自定义源基于 `Tokisaki-Galaxy` 上游最新 `v4.x` 构建的 **`luci-app-tailscale2`**（去 `-community` 并加 `2` 后缀避开官方滞后 CalVer 覆盖） |
+| **SmartDNS** | `smartdns` (`48.5-r1`) | `luci-app-smartdns` (`1.2023.42-r1`) 界面多年停留在 2023 年快照，缺失大量新版参数 | 核心直接用官方源；界面推荐配套自定义源基于 `pymumu/luci-app-smartdns` 上游最新纯 JS `48.5` 构建的 **`luci-app-smartdns2`**（与官方 `smartdns 48.5` 核心精确对齐） |
 
 ---
 
@@ -35,7 +38,7 @@
 
 | 软件 | 官方源版本 (25.12.6) | 现状说明 | 推荐方案 |
 |---|---|---|---|
-| **OpenList** | `openlist` (`4.2.7-r1`) + `luci-app-openlist`（纯 JS） | 上游迭代快（已 `v4.2.10+`），官方源核心常滞后数个小版本；自带多网盘 WebDAV 服务（`/dav`）与现代 WebUI (`:5244`) | 日常够用可直接官方源 `apk add`；如需追上游最新版，推荐配套自定义源收录的 **`sbwml/luci-app-openlist2`**（`openlist2` 避开与官方重名，提供 25.12 原生 `.apk`） |
+| **OpenList** | `openlist` (`4.2.7-r2`) + `luci-app-openlist`（纯 JS） | 上游迭代快（已 `v4.2.10+`），官方源核心常滞后数个小版本；自带多网盘 WebDAV 服务（`/dav`）与现代 WebUI (`:5244`) | 日常够用可直接官方源 `apk add`；如需追上游最新版，推荐配套自定义源收录的 **`sbwml/luci-app-openlist2`**（`openlist2` 避开与官方重名，提供 25.12 原生 `.apk`） |
 
 ---
 
@@ -45,13 +48,13 @@
 
 | 软件 | 官方核心版本 (25.12.6) | 自带 WebUI | 第三方 / 自研纯 JS LuCI 现状 | 推荐方案 |
 |---|---|---|---|---|
-| **ZeroTier** | `zerotier` (`1.16.2-r2`) | 无 | ✅ 纯 JS：`rabbitrogi/luci-app-zerotier`（适配 24.10 / 25.12） | 官方源核心 + 配套源 `luci-app-zerotier`（新部署更推荐官方全套的 **Tailscale**） |
+| **ZeroTier** | `zerotier` (`1.16.2-r2`) | 无 | ✅ 纯 JS：`rabbitrogi/luci-app-zerotier`（适配 24.10 / 25.12） | 官方源核心 + 配套源 `luci-app-zerotier`（新部署更推荐官方 `tailscale` 核心 + 配套源 **`luci-app-tailscale2`**） |
 | **Socat** | `socat` (`1.8.1.3-r1`) | 无 | ✅ 纯 JS + procd：`sbwml/openwrt_pkgs` (`luci-app-socat`) | 简单端口转发用官方 `socat` + 配套源 `luci-app-socat`；一站式转发/反代/DDNS/SSL 用 **`Lucky`** |
-| **CrowdSec** | `crowdsec` (`1.6.2-r1`) | 无（有官方云控制台） | ⚠️ 暂无通用无额外框架依赖的纯 JS LuCI | 直接使用官方 `crowdsec` + `crowdsec-firewall-bouncer` 配合官方云控制台 |
-| **Syncthing** | `syncthing` (`2.1.7-r1`) | ✅ 自带现代 WebUI (`:8384`) | ✅ 配套源已提供自研纯 JS **`luci-app-syncthing`** | 原生运行优于 Docker；完整覆盖 `syncthing serve` 全部 CLI 参数、Go 调优、实时日志与一键打开 WebUI |
+| **CrowdSec** | `crowdsec` (`1.6.2-r2`) | 无（有官方云控制台） | ✅ 官方 25.12 已提供纯 JS **`luci-app-crowdsec-firewall-bouncer`**（管理 Bouncer） | 直接使用官方 `crowdsec` + `crowdsec-firewall-bouncer` + `luci-app-crowdsec-firewall-bouncer` 配合官方云控制台 |
+| **Syncthing** | `syncthing` (`2.2.0-r1`) | ✅ 自带现代 WebUI (`:8384`) | ✅ 配套源已提供自研纯 JS **`luci-app-syncthing`** | 原生运行优于 Docker；完整覆盖 `syncthing serve` 全部 CLI 参数、Go 调优、实时日志与一键打开 WebUI |
 | **Rclone** | `rclone` (`1.75.2-r2`) | ✅ 官方 `rclone-webui-react`（停更且无中文） | ✅ 配套源已提供自研纯 JS **`luci-app-rclone`** + 精简中文现代前端 **`rclone-webui-angular`**（`3.2 MB`） | 原生直连 `/dev/fuse` 远优于 Docker；完整覆盖 `rclone rcd` 全部 CLI 参数、离线中文现代 Material WebUI、在线编辑 `rclone.conf` 与实时日志 |
 | **Nginx** | `nginx-ssl` (`1.30.7-r1`) | 无 | ❌ 不建议装在 uHTTPd 固件上 | uHTTPd 固件强装系统 Nginx 易与 80/443 端口冲突（如依赖系统 Nginx 的 `luci-app-webdav` 会启动失败）；反代交给 **`Lucky`** 或 Docker 里的 OpenResty/Caddy，WebDAV 交给 **`OpenList2`** |
-| **Xray / sing-box** | `xray-core` (`26.11.9-r1`), `sing-box` (`1.13.21-r1`) | 无 | 由各代理插件项目单独提供 | 核心直接用官方源即可，避免重复打包 |
+| **Xray / sing-box** | `xray-core` (`26.11.9-r2`), `sing-box` (`1.13.21-r2`) | 无 | 由各代理插件项目单独提供 | 核心直接用官方源即可，避免重复打包 |
 
 ---
 
@@ -100,7 +103,7 @@
 
 ### 零重名与全量 CLI 设计
 
-- 与 OpenWrt 25.12 官方源重名的增强包统一采用 **`2` 后缀**（`luci-app-adguardhome2`、`luci-app-cloudflared2`、`openlist2`），并剔除官方源已自带的 `v2ray-geoip` / `v2ray-geosite`；全源零重名冲突，无需 `@tag` 即可在 LuCI「系统 → 软件包」直接搜索、安装与更新。
+- 与 OpenWrt 25.12 官方源重名的增强或上游追新包统一采用 **`2` 后缀**（`luci-app-adguardhome2`、`luci-app-cloudflared2`、`luci-app-tailscale2`、`luci-app-smartdns2`、`openlist2`），并剔除官方源已自带的 `v2ray-geoip` / `v2ray-geosite`；全源零重名冲突，无需 `@tag` 即可在 LuCI「系统 → 软件包」直接搜索、安装与更新。
 - 自研维护的 4 个核心 LuCI（`luci-app-adguardhome2`、`luci-app-cloudflared2`、`luci-app-syncthing`、`luci-app-rclone`）统一采用 OpenWrt 原生顶置状态卡片与主题自适应样式，完整暴露 CLI 参数与 `extra_args`。
 
 ### 在其他 OpenWrt / iStoreOS 25.12 (`x86_64`) 固件上手动启用
@@ -122,6 +125,8 @@ apk add luci-app-adguardhome2 luci-i18n-adguardhome2-zh-cn
 apk add luci-app-cloudflared2 luci-i18n-cloudflared2-zh-cn
 apk add luci-app-syncthing luci-i18n-syncthing-zh-cn
 apk add luci-app-rclone luci-i18n-rclone-zh-cn
+apk add luci-app-tailscale2 luci-i18n-tailscale2-zh-cn
+apk add luci-app-smartdns2 luci-i18n-smartdns2-zh-cn
 apk add bandix luci-app-bandix luci-i18n-bandix-zh-cn
 apk add bandix-plus luci-app-bandix-plus luci-i18n-bandix-plus-zh-cn
 apk add openlist2 luci-app-openlist2 luci-i18n-openlist2-zh-cn

@@ -108,41 +108,14 @@
 
 ---
 
-## 五、反向补充建议与现代替代方案（严格不打包旧 Lua / 已有现代替代的插件）
+## 五、反向补充打包进基底的现代纯 JS 套件（实测零旧 Lua 依赖）
 
-### 5.1 确认打包进基底的现代纯 JS 补充套件（已全部实测零旧 Lua 依赖）
+在裁剪原版 `config.seed` 的闭源与旧 Lua 插件后，精简基底仅额外补充打包以下 **2 套** OpenWrt 25.12 官方原生纯 JS 系统运维套件（零第三方源、零旧 Lua 依赖）；其余高频迭代的业务服务（DNS、组网、穿透、流量监控、网盘挂载与现代主题等）均不焊死进 `/rom`，开机后通过官方源或预置的统一签名 `apk` 源按需安装（详见 [`software-ecosystem-25.12.md`](software-ecosystem-25.12.md) 与 [`istore-apps-audit.md`](istore-apps-audit.md)）：
 
-| 套件名称 | 包含软件包（合并） | 功能说明 | 入口位置 | 来源仓库 | 开源状态 | 决策 | 理由 |
-|---|---|---|---|---|---|---|---|
-| **官方纯 JS 文件管理器** | `luci-app-filemanager`, `luci-i18n-filemanager-zh-cn` | OpenWrt 25.12 官方原生纯 JS 文件管理器（~22 KB），支持浏览、在线编辑配置、上传、下载、改权限 | LuCI: `系统 → 文件管理器` | `openwrt/luci` (25.12) | ✅ 开源 (Apache-2.0) | **✅ 已打包** | 补齐删 `linkease` 后的网页文件管理空缺，替代老旧 Lua 版 `filetransfer` |
-| **Watchcat 断网自愈** | `watchcat`, `luci-app-watchcat`, `luci-i18n-watchcat-zh-cn` | 定时 Ping 检测外网，断网超时自动重启 WAN 接口或整机重启 | LuCI: `服务 → Watchcat` | `openwrt/packages` + `luci` | ✅ 开源 (GPLv2) | **❌ 不打包（可选手动安装）** | 默认不预装；需要时从官方源 `apk add` 即可 |
-| **uHTTPd Web 配置页** | `luci-app-uhttpd`, `luci-i18n-uhttpd-zh-cn` | 网页端修改管理后台端口、HTTPS 跳转、证书与并发 | LuCI: `服务 → uHTTPd` | `openwrt/luci` (25.12) | ✅ 开源 (Apache-2.0) | **✅ 已打包** | 纯 JS 界面，仅几 KB，改管理端口/证书非常方便 |
-| **Bandix eBPF 流量监控** | `bandix`, `luci-app-bandix`, `luci-i18n-bandix-zh-cn` | 基于 eBPF 的零开销实时网速/历史流量统计与单机限速，现代纯 JS 界面 | LuCI: `网络 → 流量监控 (Bandix)` | `timsaya/openwrt-bandix` + `timsaya/luci-app-bandix` | ✅ 开源 (Apache-2.0) | **❌ 暂不打包（留给后续自建源）** | 基底不引入第三方源；后续通过自建签名 `apk` 源一键安装与追新 |
-| **纯 JS 网页关机按钮** | `luci-app-poweroffdevice`, `luci-i18n-poweroffdevice-zh-cn` | 纯 JS + ubus 网页关机按钮（无旧 Lua，原版 LuCI 只有“重启”） | LuCI: `系统 → 关机` | `sirpdboy/luci-app-poweroffdevice` | ✅ 开源 (GPLv3) | **❌ 暂不打包（留给后续自建源）** | 基底不引入第三方源；后续通过自建签名 `apk` 源一键安装 |
-| **SQM 智能流控** | `sqm-scripts`, `luci-app-sqm`, `luci-i18n-sqm-zh-cn` | 基于 CAKE/fq_codel 的防缓冲膨胀流控 | LuCI: `网络 → SQM QoS` | `openwrt/packages` + `luci` | ✅ 开源 (GPLv2) | **❌ 不打包** | 按决定不打包（需要时官方源随时 `apk add`） |
-| **nlbwmon 带宽监控** | `nlbwmon`, `luci-app-nlbwmon`, `luci-i18n-nlbwmon-zh-cn` | OpenWrt 官方轻量局域网终端流量统计 | LuCI: `服务 → 带宽监控` | `openwrt/packages` + `luci` | ✅ 开源 (ISC/Apache-2.0) | **❌ 不打包** | 已被更现代的 `Bandix` 替代 |
-| **多线负载均衡 / 策略路由** | `mwan3`+`luci-app-mwan3` / `pbr`+`luci-app-pbr` | 双宽带叠加故障转移 / 按源 IP 或域名走不同出口 | LuCI: `网络/服务` | `openwrt/packages` + `luci` | ✅ 开源 (GPLv2) | **❌ 不打包（按需后装）** | 单宽带用户不需要，需要时直接官方源 `apk add` |
-| **IP 黑名单防火墙 (banIP)** | `banip`, `luci-app-banip`, `luci-i18n-banip-zh-cn` | 自动拉取恶意 IP 黑名单写入 nftables 拦截 | LuCI: `服务 → banIP` | `openwrt/packages` + `luci` | ✅ 开源 (GPLv3) | **❌ 不打包（按需后装）** | 属于安全增强业务，按需 `apk add` |
-| **IPTV 组播转单播 (udpxy)** | `udpxy`, `luci-app-udpxy`, `luci-i18n-udpxy-zh-cn` | 将运营商 IPTV 组播流转为 HTTP 单播 | LuCI: `服务 → udpxy` | `openwrt/packages` + `luci` | ✅ 开源 (GPLv3) | **❌ 不打包（按需后装）** | 现代替代：**`rtp2httpd`**（支持组播/RTSP/FCC/快切），按需后装 |
-
-### 5.2 iStore 商店常见“路由器基础小工具”：为何不打进基底 & 现代替代方案
-
-以下插件普遍为**老旧 Lua CBI 实现**、**与原生 LuCI 功能重叠**，或属于**高频迭代的业务工具**，均不打包进固件基底；遇到对应需求时推荐直接采用右侧的**现代替代方案**：
-
-| iStore 常见旧/第三方插件 | 原功能说明 | 不打包进基底原因 | 推荐现代替代方案 |
-|---|---|---|---|
-| `luci-app-poweroff` | 网页“关机”按钮 | 2020 年旧 Lua 插件 | SSH / 网页终端执行 `poweroff`；网页按钮后续通过自建源装纯 JS 版 **`luci-app-poweroffdevice`** |
-| `luci-app-arpbind` | 静态 ARP IP/MAC 绑定 | Lean 老旧 Lua CBI 插件 | 原生 `网络 → DHCP/DNS → 静态地址分配` 满足 95% 场景；真需静态 ARP 可直接 `/etc/rc.local` 写 `ip neigh replace` |
-| `luci-app-eqos` | 按单 IP 上下行限速 | 老旧 Lua + 传统 `tc` | 配套自定义源装 **`Bandix`** / **`Bandix Plus`**（eBPF + 纯 JS 现代限速）；或官方源按需装 **SQM (CAKE)** |
-| `luci-app-rtbwmon` | 局域网实时流量监控 | 界面老旧、机制偏传统 | 配套自定义源装 **`Bandix`** / **`Bandix Plus`**（eBPF 零开销 + 现代 JS 实时曲线与历史统计） |
-| `luci-app-socat` | IPv6→IPv4 / TCP/UDP 端口转发 | 社区多为旧 Lua 版 | 配套自定义源装纯 JS 版 **`luci-app-socat`**，或一站式 **`Lucky`**（STUN/端口转发/反代/DDNS/SSL） |
-| `luci-app-ddns` / `ddns-go` | 动态域名更新 | 传统 DDNS 过时；`ddns-go` 更新频繁属业务层 | 配套自定义源装 **`ddns-go`** + **`luci-app-ddns-go`** 或 **`Lucky`** |
-| `luci-app-autotimeset` | 可视化定时重启/开关网络 | 老旧 Lua 封装 | 配套自定义源装纯 JS 版 **`luci-app-taskplan`**（开机+定时任务中心），或原生 LuCI `计划任务 (crontab)` |
-| `luci-app-wan-mac` | 修改 WAN 口 MAC 克隆 | 功能完全重复 | 原生 LuCI **`网络 → 接口 → 设备 → 配置 → MAC 地址`** 已内置 |
-| `luci-app-ap-modem` | 访问桥接模式光猫后台 | 25.12 偶发失效且功能重复 | 原生 LuCI 在 WAN 物理口新建一个同网段静态 IP 别名接口（如 `192.168.1.2/24`）加入 WAN 防火墙区即可 |
-| `luci-app-filetransfer` / `linkease` 文件管理 | 网页传文件/浏览目录 | 旧 Lua / 闭源后端 | 基底已内置官方纯 JS **`luci-app-filemanager`**，配套自定义源另提供增强纯 JS **`luci-app-footstrap-files`** 与 **OpenList2** |
-| `luci-app-aria2` | HTTP / BT 离线下载 | 上游停更近 3 年，无 HTTP/2/3 | 轻量 HTTP 直链用 **OpenList2 内置 SimpleHttp**；多线程断点续传用 Docker 部署 **`Gopeed`** |
-| 旧版 `luci-app-adguardhome` (Lua) | AdGuardHome 网页配置 | 2019 年老 Lua 架构 | 配套自定义源装官方 `adguardhome` + 自研纯 JS **`luci-app-adguardhome2`**（4 种 DNS 模式、内存防爆盘与全量 CLI 支持） |
+| 套件名称 | 包含软件包（合并） | 功能说明 | 入口位置 | 来源仓库 | 开源状态 | 打包理由 |
+|---|---|---|---|---|---|---|
+| **官方纯 JS 文件管理器** | `luci-app-filemanager`, `luci-i18n-filemanager-zh-cn` | OpenWrt 25.12 官方原生纯 JS 文件管理器（~22 KB），支持目录浏览、在线编辑配置、上传、下载与改权限 | LuCI: `系统 → 文件管理器` | `openwrt/luci` (25.12) | ✅ 开源 (Apache-2.0) | 补齐剔除闭源 `linkease` 后的网页文件管理空缺，全面替代老旧 Lua 版 `luci-app-filetransfer` |
+| **uHTTPd Web 配置页** | `luci-app-uhttpd`, `luci-i18n-uhttpd-zh-cn` | 网页端修改管理后台端口、HTTPS 跳转、证书与并发连接数 | LuCI: `服务 → uHTTPd` | `openwrt/luci` (25.12) | ✅ 开源 (Apache-2.0) | 官方纯 JS 界面，仅数 KB，方便直接通过网页调整管理后台端口与 TLS 证书 |
 
 ---
 

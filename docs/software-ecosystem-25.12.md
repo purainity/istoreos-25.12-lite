@@ -29,8 +29,8 @@
 |---|---|---|---|
 | **AdGuard Home** | `adguardhome` (`1.0.3-r1`) | `luci-app-adguardhome` 功能较基础，缺灵活 DNS 接管、YAML 校验与防爆盘机制 | 核心用官方源；配套自定义源提供自研零冲突纯 JS 版 **`luci-app-adguardhome2`**（`2` 后缀避开官方 `26.xxx` 重名覆盖；支持 4 种 fw4/IPv6 DNS 接管且统一以 `5553` 作为备用/上游端口、RAM 内存防爆盘与无重启回写、`rsync` 可选降级、查询日志空间保护、计划任务截短、全量 CLI、Go 调优与 procd 沙箱、带 `--check-config` 校验的 YAML 编辑器与双日志） |
 | **Cloudflared** | `cloudflared` (`2026.12.2-r1`) | `luci-app-cloudflared` (`1.2-r1`) 较简陋，仅能填单 Token，无状态/日志/协议与本地 YAML 编辑 | 核心直接用官方源；配套自定义源提供自研零冲突纯 JS 版 **`luci-app-cloudflared2`**（`2` 后缀避重名，完整覆盖 `cloudflared tunnel` 全部 CLI 参数、在线 YAML 编辑器与实时日志） |
-| **Tailscale** | `tailscale` (`1.106.4-r2`) | `luci-app-tailscale-community` 在 `openwrt-25.12` 中代码停留在早期快照（仅翻译滚动更新 `26.xxx`），缺失上游 `v4.x` 的 `tailscale-settings` 开机重放、`dns_mode` 及 Exit Node 防火墙修复（`openwrt/luci#9529`） | 核心直接用官方源（安全更新持续同步；仅极小闪存才需 UPX 版 `GuNanOvO/openwrt-tailscale`）；界面推荐配套自定义源基于 `Tokisaki-Galaxy` 上游最新 `v4.x` 构建的 **`luci-app-tailscale2`**（去 `-community` 并加 `2` 后缀避开官方滞后 CalVer 覆盖） |
-| **SmartDNS** | `smartdns` (`48.5-r1`) | `luci-app-smartdns` (`1.2023.42-r1`) 界面多年停留在 2023 年快照，缺失大量新版参数 | 核心直接用官方源；界面推荐配套自定义源基于 `pymumu/luci-app-smartdns` 上游最新纯 JS `48.5` 构建的 **`luci-app-smartdns2`**（与官方 `smartdns 48.5` 核心精确对齐） |
+| **Tailscale** | `tailscale` (`1.106.4-r2`) | `luci-app-tailscale-community` 在 `openwrt-25.12` 中代码停留在早期快照（仅翻译滚动更新 `26.xxx`），缺失上游 `v4.x` 的 `tailscale-settings` 开机重放、`dns_mode` 及 Exit Node 防火墙修复（`openwrt/luci#9529`） | 核心直接用官方源（安全更新持续同步；仅极小闪存才需 UPX 版 `GuNanOvO/openwrt-tailscale`）；界面推荐配套自定义源基于 `Tokisaki-Galaxy` 上游最新 `v4.x` 构建的 **`luci-app-tailscale`**（去掉 `-community` 后缀即天然避开官方滞后的 `luci-app-tailscale-community` 覆盖） |
+| **SmartDNS** | `smartdns` (`48.5-r1`) | `luci-app-smartdns` (`1.2023.42-r1`) 界面多年停留在 2023 年快照，且官方源未打包 `smartdns-ui` 插件 | 核心直接用官方源；界面推荐配套自定义源基于 `pymumu/luci-app-smartdns` 上游最新纯 JS `48.5` 构建的 **`luci-app-smartdns2`**，并可按需搭配本源提取的 **`smartdns-ui`** 解锁独立现代 Web 面板 |
 
 ---
 
@@ -48,11 +48,11 @@
 
 | 软件 | 官方核心版本 (25.12.6) | 自带 WebUI | 第三方 / 自研纯 JS LuCI 现状 | 推荐方案 |
 |---|---|---|---|---|
-| **ZeroTier** | `zerotier` (`1.16.2-r2`) | 无 | ✅ 纯 JS：`rabbitrogi/luci-app-zerotier`（适配 24.10 / 25.12） | 官方源核心 + 配套源 `luci-app-zerotier`（新部署更推荐官方 `tailscale` 核心 + 配套源 **`luci-app-tailscale2`**） |
+| **ZeroTier** | `zerotier` (`1.16.2-r2`) | 无 | ✅ 纯 JS：`rabbitrogi/luci-app-zerotier`（适配 24.10 / 25.12） | 官方源核心 + 配套源 `luci-app-zerotier`（新部署更推荐官方 `tailscale` 核心 + 配套源 **`luci-app-tailscale`**） |
 | **Socat** | `socat` (`1.8.1.3-r1`) | 无 | ✅ 纯 JS + procd：`sbwml/openwrt_pkgs` (`luci-app-socat`) | 简单端口转发用官方 `socat` + 配套源 `luci-app-socat`；一站式转发/反代/DDNS/SSL 用 **`Lucky`** |
 | **CrowdSec** | `crowdsec` (`1.6.2-r2`) | 无（有官方云控制台） | ✅ 官方 25.12 已提供纯 JS **`luci-app-crowdsec-firewall-bouncer`**（管理 Bouncer） | 直接使用官方 `crowdsec` + `crowdsec-firewall-bouncer` + `luci-app-crowdsec-firewall-bouncer` 配合官方云控制台 |
 | **Syncthing** | `syncthing` (`2.2.0-r1`) | ✅ 自带现代 WebUI (`:8384`) | ✅ 配套源已提供自研纯 JS **`luci-app-syncthing`** | 原生运行优于 Docker；完整覆盖 `syncthing serve` 全部 CLI 参数、Go 调优、实时日志与一键打开 WebUI |
-| **Rclone** | `rclone` (`1.75.2-r2`) | ✅ 官方 `rclone-webui-react`（停更且无中文） | ✅ 配套源已提供自研纯 JS **`luci-app-rclone`** + 精简中文现代前端 **`rclone-webui-angular`**（`3.2 MB`） | 原生直连 `/dev/fuse` 远优于 Docker；完整覆盖 `rclone rcd` 全部 CLI 参数、离线中文现代 Material WebUI、在线编辑 `rclone.conf` 与实时日志 |
+| **Rclone** | `rclone` (`1.75.2-r2`) | ✅ 官方新内嵌现代中文前端 `rclone-web`（`rclone gui`） | ✅ 配套源已提供自研纯 JS **`luci-app-rclone`** | 原生直连 `/dev/fuse` 远优于 Docker；默认直接调用官方 `rclone` 内置中文 `rclone-web` 前端（零额外 WebUI 包），同时支持切换 `rclone rcd`、完整 CLI 参数、在线编辑 `rclone.conf` 与双日志 |
 | **Nginx** | `nginx-ssl` (`1.30.7-r1`) | 无 | ❌ 不建议装在 uHTTPd 固件上 | uHTTPd 固件强装系统 Nginx 易与 80/443 端口冲突（如依赖系统 Nginx 的 `luci-app-webdav` 会启动失败）；反代交给 **`Lucky`** 或 Docker 里的 OpenResty/Caddy，WebDAV 交给 **`OpenList2`** |
 | **Xray / sing-box** | `xray-core` (`26.11.9-r2`), `sing-box` (`1.13.21-r2`) | 无 | 由各代理插件项目单独提供 | 核心直接用官方源即可，避免重复打包 |
 
@@ -103,7 +103,7 @@
 
 ### 零重名与全量 CLI 设计
 
-- 与 OpenWrt 25.12 官方源重名的增强或上游追新包统一采用 **`2` 后缀**（`luci-app-adguardhome2`、`luci-app-cloudflared2`、`luci-app-tailscale2`、`luci-app-smartdns2`、`openlist2`），并剔除官方源已自带的 `v2ray-geoip` / `v2ray-geosite`；全源零重名冲突，无需 `@tag` 即可在 LuCI「系统 → 软件包」直接搜索、安装与更新。
+- 与 OpenWrt 25.12 官方源重名的增强或上游追新包统一采用 **`2` 后缀**（`luci-app-adguardhome2`、`luci-app-cloudflared2`、`luci-app-smartdns2`、`openlist2`；`luci-app-tailscale` 因官方源仅含 `luci-app-tailscale-community`，去掉 `-community` 即天然零冲突），并剔除官方源已自带的 `v2ray-geoip` / `v2ray-geosite`；全源零重名冲突，无需 `@tag` 即可在 LuCI「系统 → 软件包」直接搜索、安装与更新。
 - 自研维护的 4 个核心 LuCI（`luci-app-adguardhome2`、`luci-app-cloudflared2`、`luci-app-syncthing`、`luci-app-rclone`）统一采用 OpenWrt 原生顶置状态卡片与主题自适应样式，完整暴露 CLI 参数与 `extra_args`。
 
 ### 在其他 OpenWrt / iStoreOS 25.12 (`x86_64`) 固件上手动启用
@@ -125,8 +125,8 @@ apk add luci-app-adguardhome2 luci-i18n-adguardhome2-zh-cn
 apk add luci-app-cloudflared2 luci-i18n-cloudflared2-zh-cn
 apk add luci-app-syncthing luci-i18n-syncthing-zh-cn
 apk add luci-app-rclone luci-i18n-rclone-zh-cn
-apk add luci-app-tailscale2 luci-i18n-tailscale2-zh-cn
-apk add luci-app-smartdns2 luci-i18n-smartdns2-zh-cn
+apk add luci-app-tailscale luci-i18n-tailscale-zh-cn
+apk add smartdns-ui luci-app-smartdns2 luci-i18n-smartdns2-zh-cn
 apk add bandix luci-app-bandix luci-i18n-bandix-zh-cn
 apk add bandix-plus luci-app-bandix-plus luci-i18n-bandix-plus-zh-cn
 apk add openlist2 luci-app-openlist2 luci-i18n-openlist2-zh-cn

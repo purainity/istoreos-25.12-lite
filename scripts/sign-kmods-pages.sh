@@ -2,12 +2,14 @@
 set -euo pipefail
 
 # 将固件编译产出的全量 kmods/*.apk 统一用仓库 EC 私钥签名、构建 packages.adb、
-# 验签门禁并生成 GitHub Pages 静态站点目录。
-# 用法: ./scripts/sign-kmods-pages.sh <openwrt目录> <站点输出目录> <EC私钥PEM路径>
+# 按容量预算合并保留历史多个内核 vermagic（避免旧版固件 apk 404）、验签门禁并生成 GitHub Pages 静态站点目录。
+# 用法: ./scripts/sign-kmods-pages.sh <openwrt目录> <站点输出目录> <EC私钥PEM路径> [archive输出目录]
 
 OWRT_DIR="$(realpath "${1:-openwrt}")"
 SITE_DIR="$(realpath -m "${2:-kmods-site}")"
 KEY_FILE="$(realpath "${3:-feed.pem}")"
+ARCHIVE_OUT_DIR="${4:-}"
+MAX_PAGES_MB="${MAX_PAGES_MB:-700}"
 
 APK_BIN="$OWRT_DIR/staging_dir/host/bin/apk"
 TARGET_BIN="$OWRT_DIR/bin/targets/x86/64"
@@ -43,11 +45,9 @@ if [[ -z "$VERMAGIC" ]]; then
 fi
 
 if [[ -z "$VERMAGIC" && -d "$PKGS_ROOT" ]]; then
-  # 兜底：从编译产出的 kernel-*.apk 提取内核版本与 vermagic
   KERN_APK="$(find "$PKGS_ROOT" -maxdepth 1 -name 'kernel-*.apk' | head -n 1 || true)"
   if [[ -n "$KERN_APK" ]]; then
     kver="$("$APK_BIN" adbdump "$KERN_APK" 2>/dev/null | sed -nE 's/^[[:space:]]*version:[[:space:]]*//p' | head -n 1)"
-    # kernel version 格式通常为 6.12.112~<hash>-r1 -> 转换为 6.12.112-1-<hash>
     if [[ "$kver" =~ ^([0-9]+\.[0-9]+\.[0-9]+)~([0-9a-f]+)-r([0-9]+)$ ]]; then
       VERMAGIC="${BASH_REMATCH[1]}-${BASH_REMATCH[3]}-${BASH_REMATCH[2]}"
     fi
@@ -120,13 +120,83 @@ cp "$PUB_KEY" "$TRUST_TMP/custom-25.12-feed.pem"
 KMOD_COUNT="$("$APK_BIN" --keys-dir "$TRUST_TMP" --no-network --repositories-file /dev/null --repository "$DST_DIR/packages.adb" search | grep -c . || true)"
 echo "==> 验签通过！共签名索引 $KMOD_COUNT 个 kmod 内核模块"
 
-printf '%s\n' "$VERMAGIC" > "$SITE_DIR/kmods/latest.txt"
+# 生成单文件 kmods-<vermagic>.tar 附在 GitHub Release，供后续构建按容量预算自动合并保留历史 vermagic
+if [[ -n "$ARCHIVE_OUT_DIR" ]]; then
+  mkdir -p "$ARCHIVE_OUT_DIR"
+  tar -C "$SITE_DIR/kmods" -cf "$ARCHIVE_OUT_DIR/kmods-${VERMAGIC}.tar" "$VERMAGIC"
+  echo "==> 已生成归档包: $ARCHIVE_OUT_DIR/kmods-${VERMAGIC}.tar"
+fi
 
-BUILD_DATE="$(date -u '+%Y-%m-%d %H:%M UTC')"
-REPO_SLUG="${GITHUB_REPOSITORY:-<owner>/<repo>}"
+REPO_SLUG="${GITHUB_REPOSITORY:-}"
 OWNER="${REPO_SLUG%%/*}"
 REPO_NAME="${REPO_SLUG#*/}"
-PAGES_BASE="https://${OWNER}.github.io/${REPO_NAME}"
+PAGES_BASE="https://${OWNER:-<owner>}.github.io/${REPO_NAME:-<repo>}"
+
+# 5) 从历史 GitHub Releases 按新到旧合并去重保留历史 vermagic，直至接近 MAX_PAGES_MB 容量上限（覆盖整个 25.12 周期）
+KEPT_VERMAGICS=("$VERMAGIC")
+
+has_vermagic() {
+  local target="$1"
+  local v
+  for v in "${KEPT_VERMAGICS[@]}"; do
+    [[ "$v" == "$target" ]] && return 0
+  done
+  return 1
+}
+
+if [[ -n "$REPO_SLUG" && "$MAX_PAGES_MB" -gt 0 ]]; then
+  echo "==> 5. 从历史 GitHub Releases 按容量预算 (${MAX_PAGES_MB} MiB) 合并保留历史内核 vermagic"
+  AUTH_HEADER=()
+  [[ -n "${GITHUB_TOKEN:-}" ]] && AUTH_HEADER=(-H "Authorization: Bearer ${GITHUB_TOKEN}")
+
+  HIST_TARS="$(curl -fsSL --retry 2 --max-time 20 "${AUTH_HEADER[@]}" \
+    -H "Accept: application/vnd.github+json" \
+    "https://api.github.com/repos/${REPO_SLUG}/releases?per_page=50" 2>/dev/null \
+    | python3 -c '
+import sys, json
+for rel in json.load(sys.stdin):
+    for a in rel.get("assets", []):
+        n = a.get("name", "")
+        if n.startswith("kmods-") and n.endswith(".tar"):
+            vm = n[len("kmods-"):-len(".tar")]
+            print(vm, a["browser_download_url"], a.get("size", 0))
+' 2>/dev/null || true)"
+
+  while read -r old_vm tar_url tar_bytes; do
+    [[ -z "$old_vm" || -z "$tar_url" ]] && continue
+    has_vermagic "$old_vm" && continue
+    cur_mb="$(du -sm "$SITE_DIR/kmods" | awk '{print $1}')"
+    add_mb=$(( (${tar_bytes:-0} + 1048575) / 1048576 ))
+    if (( cur_mb + add_mb > MAX_PAGES_MB )); then
+      echo "  [STOP] 当前已占 ${cur_mb} MiB，继续加入 $old_vm (+${add_mb} MiB) 将超出 ${MAX_PAGES_MB} MiB 预算，停止回溯"
+      break
+    fi
+    echo "  ---> 恢复历史 vermagic: $old_vm (~${add_mb} MiB, 当前累计 ${cur_mb} MiB)"
+    if curl -fsSL --retry 3 --max-time 120 "$tar_url" | tar -C "$SITE_DIR/kmods" -xf - 2>/dev/null; then
+      if [[ -f "$SITE_DIR/kmods/$old_vm/packages.adb" ]]; then
+        KEPT_VERMAGICS+=("$old_vm")
+      else
+        rm -rf "$SITE_DIR/kmods/$old_vm"
+      fi
+    else
+      echo "  [WARN] 恢复 $old_vm 失败，跳过" >&2
+      rm -rf "$SITE_DIR/kmods/$old_vm"
+    fi
+  done <<< "$HIST_TARS"
+fi
+
+printf '%s\n' "$VERMAGIC" > "$SITE_DIR/kmods/latest.txt"
+printf '%s\n' "${KEPT_VERMAGICS[@]}" > "$SITE_DIR/kmods/versions.txt"
+
+TOTAL_MB="$(du -sm "$SITE_DIR/kmods" | awk '{print $1}')"
+BUILD_DATE="$(date -u '+%Y-%m-%d %H:%M UTC')"
+LIST_HTML=""
+for vm in "${KEPT_VERMAGICS[@]}"; do
+  cnt="$(find "$SITE_DIR/kmods/$vm" -maxdepth 1 -name '*.apk' | wc -l | tr -d ' ')"
+  badge=""
+  [[ "$vm" == "$VERMAGIC" ]] && badge=" <strong>(最新)</strong>"
+  LIST_HTML="${LIST_HTML}<li><code>${vm}</code>${badge} — ${cnt} 个包 — <a href=\"kmods/${vm}/packages.adb\">packages.adb</a></li>\n"
+done
 
 cat > "$SITE_DIR/index.html" <<EOF
 <!DOCTYPE html>
@@ -143,13 +213,17 @@ cat > "$SITE_DIR/index.html" <<EOF
 </head>
 <body>
 <h1>iStoreOS 25.12 Lite 配套签名 kmods 内核模块源 (x86_64)</h1>
-<p>最后构建：<code>${BUILD_DATE}</code> · 当前 vermagic：<code>${VERMAGIC}</code> · 内核模块数：<strong>${KMOD_COUNT}</strong></p>
+<p>最后构建：<code>${BUILD_DATE}</code> · 当前最新 vermagic：<code>${VERMAGIC}</code> · 内核模块数：<strong>${KMOD_COUNT}</strong> · 在线保留内核版本数：<strong>${#KEPT_VERMAGICS[@]}</strong>（合计 ${TOTAL_MB} / ${MAX_PAGES_MB} MiB）</p>
 <p>公钥 SHA-256：<code>${PUB_SHA256}</code>（已预置进固件 <code>/etc/apk/keys/custom-25.12-feed.pem</code>）</p>
-<h2>索引地址</h2>
+<h2>当前最新索引地址</h2>
 <pre>${PAGES_BASE}/kmods/${VERMAGIC}/packages.adb</pre>
+<h2>在线保留的全部内核版本（按 ${MAX_PAGES_MB} MiB 容量预算自动去重保留历史版本）</h2>
+<ul>
+$(printf '%b' "$LIST_HTML")
+</ul>
 <p>本源已在固件编译时自动预配置至 <code>/etc/apk/repositories.d/distfeeds.list</code>，开箱即可在 LuCI「系统 → 软件包」或 <code>apk add kmod-*</code> 在线安装全量内核模块。</p>
 </body>
 </html>
 EOF
 touch "$SITE_DIR/.nojekyll"
-echo "==> kmods Pages 站点生成完成: $SITE_DIR"
+echo "==> kmods Pages 站点生成完成: $SITE_DIR（共保留 ${#KEPT_VERMAGICS[@]} 个内核版本，总计 ${TOTAL_MB} MiB）"
